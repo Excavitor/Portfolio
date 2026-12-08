@@ -4,20 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Shad Abdullah Portfolio</title>
-    <link rel="stylesheet" href="style.css" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap"
-      rel="stylesheet"
+    <meta
+      name="description"
+      content="Shad Abdullah, Backend Engineer building REST APIs and multi-tenant SaaS products with Django, Django REST Framework and PostgreSQL."
     />
+    <link rel="icon" type="image/png" href="images/fav_icon.png" />
+    <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
     />
-    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
-    <link rel="icon" type="image/png" href="images/fav_icon.png">
+    <script src="vendor/particles.min.js"></script>
   </head>
   <body>
-    <nav id="navbar">
+    <nav id="navbar" aria-label="Sections">
       <ul>
         <li><a href="#home" class="nav-link active">Home</a></li>
         <li><a href="#about" class="nav-link">About</a></li>
@@ -35,7 +36,7 @@
         <h1 class="name-reveal">
           <span class="masked-text">Shad Abdullah</span>
         </h1>
-        <p class="subtitle">Data Analyst & Web Developer</p>
+        <p class="subtitle">Backend Engineer &amp; Data Analyst</p>
       </div>
     </section>
 
@@ -46,33 +47,37 @@
       </div>
       <div class="about-content">
         <div class="about-image">
-          <img src="images/my_photo_2.png" alt="Shad Abdullah" />
+          <img src="images/my_photo_2.png" alt="Shad Abdullah" width="360" height="385" loading="lazy" />
         </div>
         <div class="about-text">
-          <h3>Personal Information</h3>
           <p>
-            Hi, I'm Shad Abdullah, a passionate Computer Science and Engineering
-            graduate from North South University with a strong foundation in
-            Python, SQL, and Data Analytics.<br />
-            My expertise includes database management, backend development, and
-            data analysis. I'm a passionate web developer and data scientist with
-            expertise in machine learning and artificial intelligence. I enjoy
-            solving complex problems and creating user-friendly applications.
-            <br /> <br>
-            Apart from coding, I love exploring new technologies, writing about
-            new technologies, writing about my learnings, and sharing knowledge
-            with the community. Feel free to connect with me and check out my
-            work!
+            Hi, I'm Shad Abdullah, a Backend Engineer at Brainicon Technology and
+            a Computer Science and Engineering graduate from North South
+            University. I design and build scalable REST APIs and multi-tenant
+            SaaS products with Django, Django REST Framework and PostgreSQL,
+            owning the backend end-to-end, from data modeling and authentication
+            to Dockerized deployment.
           </p>
+          <p>
+            I also have a background in data analytics and machine learning,
+            including a published IEEE paper on detecting offensive Bangla text
+            with transformer models. Apart from coding, I love exploring new
+            technologies, writing about my learnings, and sharing knowledge with
+            the community. Feel free to connect with me and check out my work!
+          </p>
+
+          <div class="education">
+            <h3>Education</h3>
+            <p>
+              <strong>B.Sc. in Computer Science and Engineering</strong>,
+              North South University
+            </p>
+            <p class="date">Jan 2019 – Feb 2024 · Dhaka, Bangladesh</p>
+          </div>
 
           <div class="about-buttons">
             <a href="images/cv1.pdf" class="btn" download>Download CV</a>
-            <a
-              href="images/cv.png"
-              class="btn view-cv"
-              target="_blank"
-              >View CV</a
-            >
+            <a href="images/cv.png" class="btn btn-outline" target="_blank" rel="noopener">View CV</a>
           </div>
         </div>
       </div>
@@ -85,74 +90,67 @@
       </div>
       <div class="skills-content">
         <div class="skill-category">
-          <h3>Web Technologies/Frameworks</h3>
+          <h3>Languages</h3>
           <div class="skill-items">
-            <div class="skill-item"><i class="fab fa-html5"></i> HTML</div>
-            <div class="skill-item"><i class="fab fa-css3-alt"></i> CSS</div>
-            <div class="skill-item">
-              <i class="fab fa-bootstrap"></i> Bootstrap
-            </div>
-            <div class="skill-item"><i class="fab fa-flask"></i> Flask</div>
-            <div class="skill-item"><i class="fab fa-angular"></i> Angular</div>
-          </div>
-        </div>
-
-        <div class="skill-category">
-          <h3>Programming Languages</h3>
-          <div class="skill-items">
-            <div class="skill-item highlight-skill">
-              <i class="fab fa-python"></i> Python
-            </div>
-            <div class="skill-item"><i class="fas fa-code"></i> C</div>
-            <div class="skill-item"><i class="fab fa-php"></i> PHP</div>
+            <div class="skill-item highlight-skill"><i class="fab fa-python"></i> Python</div>
             <div class="skill-item"><i class="fas fa-database"></i> SQL</div>
+            <div class="skill-item"><i class="fas fa-code"></i> C</div>
           </div>
         </div>
 
         <div class="skill-category">
-          <h3>Data Science & Machine Learning</h3>
+          <h3>Backend</h3>
           <div class="skill-items">
-            <div class="skill-item"><i class="fas fa-table"></i> Pandas</div>
-            <div class="skill-item">
-              <i class="fas fa-chart-line"></i> Matplotlib
-            </div>
-            <div class="skill-item">
-              <i class="fas fa-chart-bar"></i> Seaborn
-            </div>
-            <div class="skill-item">
-              <i class="fas fa-brain"></i> Neural Networks
-            </div>
-            <div class="skill-item">
-              <i class="fas fa-robot"></i> Machine Learning
-            </div>
+            <div class="skill-item"><i class="fas fa-server"></i> Django</div>
+            <div class="skill-item"><i class="fas fa-plug"></i> Django REST Framework</div>
+            <div class="skill-item"><i class="fas fa-building"></i> django-tenants</div>
+            <div class="skill-item"><i class="fas fa-key"></i> JWT</div>
+            <div class="skill-item"><i class="fas fa-flask"></i> Flask</div>
+            <div class="skill-item"><i class="fas fa-exchange-alt"></i> REST APIs</div>
           </div>
         </div>
 
         <div class="skill-category">
-          <h3>Database Management</h3>
+          <h3>Databases</h3>
           <div class="skill-items">
-            <div class="skill-item">
-              <i class="fas fa-database"></i> PostgreSQL
-            </div>
+            <div class="skill-item"><i class="fas fa-database"></i> PostgreSQL</div>
             <div class="skill-item"><i class="fas fa-database"></i> MySQL</div>
             <div class="skill-item"><i class="fas fa-server"></i> pgAdmin</div>
           </div>
         </div>
 
         <div class="skill-category">
-          <h3>Tools</h3>
+          <h3>DevOps &amp; Tools</h3>
           <div class="skill-items">
+            <div class="skill-item"><i class="fab fa-docker"></i> Docker</div>
+            <div class="skill-item"><i class="fab fa-docker"></i> Docker Compose</div>
+            <div class="skill-item"><i class="fab fa-git-alt"></i> Git</div>
+            <div class="skill-item"><i class="fas fa-horse"></i> Gunicorn</div>
+            <div class="skill-item"><i class="fas fa-box"></i> WhiteNoise</div>
             <div class="skill-item"><i class="fas fa-code"></i> VS Code</div>
-            <div class="skill-item"><i class="fab fa-git-alt"></i> GIT</div>
-            <div class="skill-item">
-              <i class="fas fa-book"></i> Jupyter Notebook
-            </div>
-            <div class="skill-item">
-              <i class="fas fa-laptop-code"></i> PyCharm
-            </div>
-            <div class="skill-item">
-              <i class="fas fa-laptop-code"></i> WebStorm
-            </div>
+            <div class="skill-item"><i class="fas fa-laptop-code"></i> PyCharm</div>
+          </div>
+        </div>
+
+        <div class="skill-category">
+          <h3>ML &amp; Data</h3>
+          <div class="skill-items">
+            <div class="skill-item"><i class="fas fa-table"></i> Pandas</div>
+            <div class="skill-item"><i class="fas fa-chart-line"></i> Matplotlib</div>
+            <div class="skill-item"><i class="fas fa-chart-bar"></i> Seaborn</div>
+            <div class="skill-item"><i class="fas fa-cogs"></i> Scikit-learn</div>
+            <div class="skill-item"><i class="fas fa-robot"></i> Machine Learning</div>
+            <div class="skill-item"><i class="fas fa-language"></i> NLP</div>
+          </div>
+        </div>
+
+        <div class="skill-category">
+          <h3>Web Technologies</h3>
+          <div class="skill-items">
+            <div class="skill-item"><i class="fab fa-html5"></i> HTML</div>
+            <div class="skill-item"><i class="fab fa-css3-alt"></i> CSS</div>
+            <div class="skill-item"><i class="fab fa-bootstrap"></i> Bootstrap</div>
+            <div class="skill-item"><i class="fab fa-angular"></i> Angular</div>
           </div>
         </div>
 
@@ -160,12 +158,8 @@
           <h3>Other Skills</h3>
           <div class="skill-items">
             <div class="skill-item"><i class="fas fa-search"></i> Research</div>
-            <div class="skill-item">
-              <i class="fas fa-bolt"></i> Fast-learner
-            </div>
-            <div class="skill-item">
-              <i class="fas fa-comments"></i> Communication
-            </div>
+            <div class="skill-item"><i class="fas fa-bolt"></i> Fast-learner</div>
+            <div class="skill-item"><i class="fas fa-comments"></i> Communication</div>
             <div class="skill-item"><i class="fas fa-users"></i> Teamwork</div>
           </div>
         </div>
@@ -179,10 +173,8 @@
       </div>
       <div class="publication-content">
         <div class="publication-text">
-          <h3>
-            Identifying Threats on Social Media to Spot Offensive Behavior | NLP
-            Project
-          </h3>
+          <h3>Identifying Threats on Social Media to Spot Offensive Behavior</h3>
+          <p class="tag">IEEE · 2024 · NLP</p>
           <p>
             Successfully developed and implemented classification models to
             detect offensive content in Bangla text from social media platforms.
@@ -192,19 +184,11 @@
             (0.85). Variations in learning rate, dropout rate, epochs, early
             stopping, and batch size were tested to optimize performance.
           </p>
-          <a
-            href="https://ieeexplore.ieee.org/document/10705230"
-            class="btn"
-            target="_blank"
-            >View Publication</a
-          >
+          <a href="https://ieeexplore.ieee.org/document/10705230" class="btn" target="_blank" rel="noopener">View Publication</a>
         </div>
         <div class="publication-image">
-          <a
-            href="https://ieeexplore.ieee.org/document/10705230"
-            target="_blank"
-          >
-            <img src="images/ieee.png" alt="IEEE Publication" />
+          <a href="https://ieeexplore.ieee.org/document/10705230" target="_blank" rel="noopener">
+            <img src="images/ieee.png" alt="IEEE Xplore Digital Library" width="800" height="500" loading="lazy" />
           </a>
         </div>
       </div>
@@ -216,54 +200,34 @@
         <div class="section-divider"></div>
       </div>
       <div class="projects-content">
-        <div class="project-card">
-          <h3>Medical Insurance Cost Prediction | Machine Learning Project</h3>
-          <p>
-            Developed a machine learning model using Random Forest Regression to
-            predict medical insurance costs with 90% accuracy.
-          </p>
-          <p>
-            Improved model performance through hyperparameter tuning using
-            Python, Pandas, and Scikit-learn.
-          </p>
-        </div>
+        <article class="project-card project-card--featured">
+          <h3>Agami EMS</h3>
+          <p class="tag">Multi-Tenant Education Management SaaS · 2025</p>
+          <ul>
+            <li>Architected a multi-tenant SaaS platform from scratch using django-tenants with isolated public and per-tenant PostgreSQL schemas, serving multiple institutions from a single codebase.</li>
+            <li>Implemented a custom group-aware JWT authentication layer, tenant/portal context switching, Google OAuth, reCAPTCHA, and an email-based invitation and role-assignment system.</li>
+            <li>Built core modules: Campus, People, Exams and Finance.</li>
+            <li>Containerized the stack with Docker and Docker Compose; served via Gunicorn and WhiteNoise.</li>
+          </ul>
+        </article>
 
-        <div class="project-card">
-          <h3>Investor Finder | Web Development Project</h3>
-          <p>
-            Built a platform connecting entrepreneurs with investors, utilizing
-            PHP, SQL for the backend, and HTML, Bootstrap for the frontend.
-          </p>
-          <p>
-            Integrated real-time chat functionality and managed databases using
-            PostgreSQL.
-          </p>
-        </div>
+        <article class="project-card">
+          <h3>Medical Insurance Cost Prediction</h3>
+          <p class="tag">Machine Learning · 2024</p>
+          <ul>
+            <li>Developed a machine learning model using Random Forest Regression to predict medical insurance costs with 90% accuracy.</li>
+            <li>Improved model performance through hyperparameter tuning using Python, Pandas, and Scikit-learn.</li>
+          </ul>
+        </article>
 
-        <div class="project-card">
-          <h3>
-            Identifying Threats on Social Media to Spot Offensive Behavior | NLP
-            Project
-          </h3>
-          <p>
-            Developed and fine-tuned classification models using DistilBERT,
-            Multilingual BERT, XLM-RoBERTa (base and large), and BanglaBERT to
-            detect offensive Bangla text.
-          </p>
-          <p>Leveraged a dataset of 44,000 social media comments.</p>
-          <p>
-            Achieved 0.83 accuracy with XLM-RoBERTa-base and 0.85 AUC with
-            m-BERT through hyperparameter tuning.
-          </p>
-          <p>
-            <a
-              href="https://ieeexplore.ieee.org/document/10705230"
-              target="_blank"
-            >
-              <button class="btn">Read Paper</button>
-            </a>
-          </p>
-        </div>
+        <article class="project-card">
+          <h3>Investor Finder</h3>
+          <p class="tag">Web Development</p>
+          <ul>
+            <li>Built a platform connecting entrepreneurs with investors, utilizing PHP, SQL for the backend, and HTML, Bootstrap for the frontend.</li>
+            <li>Integrated real-time chat functionality and managed databases using PostgreSQL.</li>
+          </ul>
+        </article>
       </div>
     </section>
 
@@ -273,38 +237,36 @@
         <div class="section-divider"></div>
       </div>
       <div class="experience-content">
-        <div class="experience-text">
-          <h3>Data Analytics Intern | eSystems Research and Development Lab</h3>
-          <p>
-            Completed a four-month virtual training on Data Analytics under a
-            research grant from the ICT Division, Government of Bangladesh.
-          </p>
-          <h4>Key Contributions:</h4>
-          <ul>
-            <li>
-              Developed a website and optimized data pipelines using Python,
-              SQL, Pandas.
-            </li>
-            <li>
-              Visualized data insights using Matplotlib for data-driven
-              decisions.
-            </li>
-            <li>
-              Worked on big data projects, integrating Flask and Angular for
-              web-based visualization.
-            </li>
-            <li>
-              Achieved 100% completion in task execution, communication, and
-              coding assessments.
-            </li>
-          </ul>
-          <a href="images/Certificate.png" class="btn" target="_blank"
-            >View Certificate</a
-          >
-        </div>
-        <div class="experience-image">
-          <img src="images/intern.png" alt="Internship" />
-        </div>
+        <article class="experience-item">
+          <div class="experience-meta">
+            <p class="date">Apr 2025 – Present</p>
+            <p class="org">Brainicon Technology</p>
+          </div>
+          <div class="experience-body">
+            <h3>Backend Engineer</h3>
+            <ul>
+              <li>Design and build scalable REST APIs for multi-tenant SaaS products using Django, Django REST Framework and PostgreSQL.</li>
+              <li>Own backend architecture end-to-end: data modeling, JWT authentication, role-based access control, and Dockerized development and deployment.</li>
+              <li>Collaborate using Git-based workflows and write API documentation for frontend and mobile teams.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="experience-item">
+          <div class="experience-meta">
+            <p class="date">Sep 2023 – Dec 2023</p>
+            <p class="org">eSystems Research and Development Lab</p>
+          </div>
+          <div class="experience-body">
+            <h3>Data Analytics Intern</h3>
+            <ul>
+              <li>Completed a 4-month industrial training program (ICT Division, Government of Bangladesh research grant) on data analytics.</li>
+              <li>Built data pipelines and a web application with Python, SQL, Pandas and Flask; visualized insights with Matplotlib for data-driven decisions.</li>
+              <li>Scored 100% on task completion, communication and coding assessments.</li>
+            </ul>
+            <a href="images/Certificate.png" class="btn btn-outline" target="_blank" rel="noopener">View Certificate</a>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -315,116 +277,80 @@
       </div>
       <div class="contact-content">
         <div class="contact-form">
-          <form
-            id="contactForm"
-            action="https://formsubmit.co/mypc16715@gmail.com"
-            method="POST"
-          >
-            <input type="text" name="name" placeholder="Your Name" required />
-            <input
-              type="email"
-              name="email"
-              placeholder="Your Email"
-              required
-            />
-            <input type="text" name="subject" placeholder="Subject" required />
-            <textarea
-              name="message"
-              placeholder="Your Message"
-              required
-            ></textarea>
-            <button type="submit" class="btn submit-btn" id="submitBtn">Send Message</button>
+          <form id="contactForm" action="https://formsubmit.co/mypc16715@gmail.com" method="POST">
+            <label class="visually-hidden" for="f-name">Your name</label>
+            <input id="f-name" type="text" name="name" placeholder="Your Name" autocomplete="name" required />
+            <label class="visually-hidden" for="f-email">Your email</label>
+            <input id="f-email" type="email" name="email" placeholder="Your Email" autocomplete="email" required />
+            <label class="visually-hidden" for="f-subject">Subject</label>
+            <input id="f-subject" type="text" name="subject" placeholder="Subject" required />
+            <label class="visually-hidden" for="f-message">Message</label>
+            <textarea id="f-message" name="message" placeholder="Your Message" required></textarea>
             <input type="hidden" name="_captcha" value="false" />
             <input type="hidden" name="_template" value="table" />
             <input type="hidden" name="_next" value="https://formsubmit.co/thanks" />
+            <button type="submit" class="btn submit-btn" id="submitBtn">Send Message</button>
           </form>
         </div>
         <div class="contact-info">
-          <h3>Contact Information</h3>
-          <p><i class="fas fa-envelope"></i> shad2000abdullah@gmail.com</p>
-          <p><i class="fas fa-map-marker-alt"></i> Bangladesh</p>
-          <p>
+          <p class="contact-note">
             Feel free to reach out with any questions, collaboration
             opportunities, or just to say hello. I'm always open to discussing
             new projects and ideas.
           </p>
+          <p><i class="fas fa-envelope" aria-hidden="true"></i> <a href="mailto:shad2000abdullah@gmail.com">shad2000abdullah@gmail.com</a></p>
+          <p><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Dhaka, Bangladesh</p>
           <div class="social-links">
-            <a href="#" target="_blank"><i class="fab fa-facebook-f"></i></a>
-            <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
-            <a
-              href="https://www.linkedin.com/in/shad-abdullah-a56038241/"
-              target="_blank"
-              ><i class="fab fa-linkedin-in"></i
-            ></a>
-            <a href="https://github.com/Excavitor" target="_blank"
-              ><i class="fab fa-github"></i
-            ></a>
+            <a href="https://www.linkedin.com/in/shad-abdullah-a56038241/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://github.com/Excavitor" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
           </div>
         </div>
       </div>
     </section>
 
-    <div id="formModal" class="modal">
+    <div id="formModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-content">
-        <span class="close-modal" id="closeModal">&times;</span>
-        
+        <button type="button" class="close-modal" id="closeModal" aria-label="Close">&times;</button>
+
         <div class="modal-body" id="loadingState">
-          <div class="loading-animation">
-            <div class="loading-spinner"></div>
-          </div>
-          <h3>Sending Message...</h3>
+          <div class="loading-animation"><div class="loading-spinner"></div></div>
+          <h3 id="modalTitle">Sending Message...</h3>
           <p>Please wait while your message is being sent.</p>
         </div>
-        
-        <div class="modal-body" id="successState" style="display: none;">
+
+        <div class="modal-body" id="successState" hidden>
           <div class="success-animation">
-            <svg viewBox="0 0 100 100">
-              <circle
-                class="success-circle"
-                cx="50"
-                cy="50"
-                r="40"
-                stroke="var(--primary-color)"
-                stroke-width="3"
-                fill="none"
-              />
-              <path
-                class="success-check"
-                stroke="var(--primary-color)"
-                stroke-width="3"
-                fill="none"
-                d="M30,50 L45,65 L70,35"
-              />
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="success-circle" cx="50" cy="50" r="40" stroke="currentColor" stroke-width="3" fill="none" />
+              <path class="success-check" stroke="currentColor" stroke-width="3" fill="none" d="M30,50 L45,65 L70,35" />
             </svg>
           </div>
           <h3>Thank You!</h3>
-          <p>
-            Your message has been sent successfully. I'll get back to you soon.
-          </p>
+          <p>Your message has been sent successfully. I'll get back to you soon.</p>
         </div>
-        
-        <div class="modal-body" id="errorState" style="display: none;">
+
+        <div class="modal-body" id="errorState" hidden>
           <div class="error-animation">
-            <svg viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="40" stroke="red" stroke-width="3" fill="none"/>
-              <path stroke="red" stroke-width="3" fill="none" d="M35,35 L65,65 M35,65 L65,35"/>
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="3" fill="none" />
+              <path stroke="currentColor" stroke-width="3" fill="none" d="M35,35 L65,65 M35,65 L65,35" />
             </svg>
           </div>
           <h3>Something Went Wrong</h3>
-          <p>There was an issue sending your message. Please try again or contact me directly at shad2000abdullah@gmail.com</p>
-          <button id="retryBtn" class="btn">Try Again</button>
+          <p>There was an issue sending your message. Please try again or email me at shad2000abdullah@gmail.com.</p>
+          <button type="button" id="retryBtn" class="btn">Try Again</button>
         </div>
       </div>
     </div>
 
     <footer>
-      <p>&copy; 2023 Shad Abdullah. All Rights Reserved.</p>
+      <p>&copy; 2026 Shad Abdullah. All Rights Reserved.</p>
     </footer>
 
-    <div class="scroll-indicator">
-        <div class="scroll-progress"></div>
-        <div class="scroll-arrow"></div>
-    </div>
+    <button type="button" class="scroll-indicator" aria-label="Scroll">
+      <span class="scroll-progress"></span>
+      <span class="scroll-arrow"></span>
+    </button>
 
     <script src="script.js"></script>
   </body>

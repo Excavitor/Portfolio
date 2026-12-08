@@ -1,3 +1,8 @@
 
 setup-task.ps1
 update-readme.ps1
+
+# Impeccable design skills (local only)
+.claude/
+PRODUCT.md
+.impeccable/

@@ -8,26 +8,35 @@ Check out the live version of my portfolio here: [Shad Abdullah Portfolio](https
 
 ## Overview
 
-This is a modern, responsive personal portfolio website designed to showcase professional accomplishments, skills, and contact information. The website features a clean, minimalist design with smooth animations and interactive elements.
+This is the personal portfolio of **Shad Abdullah**, a Backend Engineer at Brainicon Technology and a Computer Science and Engineering graduate from North South University. It showcases my backend engineering work (Django, Django REST Framework, PostgreSQL, Docker, multi-tenant SaaS), my background in data analytics and machine learning, and my published IEEE research.
+
+The website has a clean, minimalist black-and-white design with smooth animations and interactive elements.
+
+## Highlights
+
+- **Backend Engineer, Brainicon Technology** (Apr 2025 – Present): scalable REST APIs and multi-tenant SaaS products with Django, DRF and PostgreSQL
+- **Agami EMS**: a multi-tenant education management SaaS built with django-tenants, JWT authentication, Google OAuth and Docker
+- **IEEE publication**: [Identifying Threats on Social Media to Spot Offensive Behavior](https://ieeexplore.ieee.org/document/10705230), fine-tuning transformer models on 44,000 Bangla social-media comments
+- **Data Analytics Intern, eSystems Research and Development Lab** (Sep 2023 – Dec 2023)
 
 ## Features
 
 - **Responsive Design**: Fully responsive layout that works on all devices from mobile to desktop
-- **Particle.js Background**: Interactive particle animation in the hero section
-- **Smooth Scroll**: Enhanced user experience with smooth scrolling between sections
+- **Particle.js Background**: Interactive particle animation in the hero section that reacts to the mouse
+- **Smooth Scroll**: Smooth scrolling between sections with an active-section indicator in the navigation
 - **Form Validation**: Contact form with validation and submission feedback
 - **Modal Feedback**: Interactive modal for contact form submission status
 - **Animated Elements**: Subtle animations for improved user engagement
-- **Accessibility**: Designed with accessibility in mind
+- **Accessibility**: Keyboard focus styles, labelled form fields and reduced-motion support
 
 ## Sections
 
 1. **Home**: Introduction with animated name reveal
-2. **About**: Personal information and background
-3. **Skills**: Technical and professional skills
-4. **Publications**: Featured publications with images
-5. **Projects**: Showcase of key projects
-6. **Experience**: Professional experience and history
+2. **About**: Personal background and education
+3. **Skills**: Languages, backend, databases, DevOps & tools, ML & data, web, and more
+4. **Publication**: Featured IEEE publication
+5. **Projects**: Agami EMS, Medical Insurance Cost Prediction, Investor Finder, and the NLP research project
+6. **Experience**: Backend Engineer role and data analytics internship
 7. **Contact**: Contact form and direct contact information
 
 ## Technologies Used
@@ -35,9 +44,14 @@ This is a modern, responsive personal portfolio website designed to showcase pro
 - HTML5
 - CSS3 (with custom variables and animations)
 - JavaScript (vanilla)
-- Particles.js for background animation
-- FontAwesome for icons
+- Particles.js for background animation (bundled locally in `vendor/`)
+- Manrope font (self-hosted in `assets/fonts/`)
+- Font Awesome for icons
 - FormSubmit for form handling
+
+## Running Locally
+
+No build step is needed. Open `index.html` in a browser, or serve the folder with a local server such as the VS Code Live Server extension.
 
 ## Browser Compatibility
 
@@ -48,6 +62,7 @@ Tested and working on:
 ## Credits
 
 - Particles.js for the interactive background
+- Manrope (Google Fonts, SIL Open Font License)
 - Font Awesome for the icons
 - FormSubmit for handling form submissions
 
