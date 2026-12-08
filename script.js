@@ -40,6 +40,47 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ------------------------------------------------------------------
+     Scroll reveal: each block fades up once when it enters the view.
+     Content stays visible without JS or with reduced motion.
+     ------------------------------------------------------------------ */
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    const groups = [
+      ".section-header",
+      ".about-content",
+      ".skill-category",
+      ".publication-content",
+      ".project-card",
+      ".experience-item",
+      ".contact-content",
+    ];
+    const targets = document.querySelectorAll(groups.join(","));
+
+    targets.forEach((el) => {
+      el.classList.add("reveal");
+      // stagger siblings of the same kind (cards, rows), capped at 4 steps
+      const siblings = Array.from(el.parentElement.children).filter((c) =>
+        c.classList.contains(el.classList[0])
+      );
+      const index = Math.min(siblings.indexOf(el), 4);
+      if (index > 0) el.style.setProperty("--reveal-delay", `${index * 70}ms`);
+    });
+
+    document.documentElement.classList.add("reveal-on");
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.01 }
+    );
+    targets.forEach((el) => observer.observe(el));
+  }
+
+  /* ------------------------------------------------------------------
      Active nav link + mobile scroll indicator
      ------------------------------------------------------------------ */
   const sections = Array.from(document.querySelectorAll("section[id]"));
@@ -47,6 +88,38 @@ document.addEventListener("DOMContentLoaded", () => {
   const scrollIndicator = document.querySelector(".scroll-indicator");
   const scrollProgress = document.querySelector(".scroll-progress");
   const scrollArrow = document.querySelector(".scroll-arrow");
+
+  /* Nav bar on small screens scrolls sideways: show fades/chevrons on the
+     side that has more links, and keep the active link in view. */
+  const navbar = document.getElementById("navbar");
+  const navList = navbar.querySelector("ul");
+  let activeId = null;
+
+  const updateNavEdges = () => {
+    const overflow = navList.scrollWidth - navList.clientWidth;
+    navbar.classList.toggle("can-left", overflow > 2 && navList.scrollLeft > 2);
+    navbar.classList.toggle("can-right", overflow > 2 && navList.scrollLeft < overflow - 2);
+  };
+
+  const bringLinkIntoView = (link) => {
+    if (navList.scrollWidth <= navList.clientWidth) return;
+    const target = link.parentElement.offsetLeft - (navList.clientWidth - link.offsetWidth) / 2;
+    navList.scrollTo({ left: Math.max(0, target), behavior: reduceMotion ? "auto" : "smooth" });
+  };
+
+  navList.addEventListener("scroll", updateNavEdges, { passive: true });
+  window.addEventListener("resize", updateNavEdges);
+  updateNavEdges();
+
+  // One gentle nudge after the page settles so the sideways scroll is discoverable
+  if (!reduceMotion) {
+    setTimeout(() => {
+      if (navList.scrollWidth > navList.clientWidth && navList.scrollLeft === 0) {
+        navList.scrollTo({ left: 56, behavior: "smooth" });
+        setTimeout(() => navList.scrollTo({ left: 0, behavior: "smooth" }), 650);
+      }
+    }, 2400);
+  }
 
   let ticking = false;
 
@@ -66,6 +139,10 @@ document.addEventListener("DOMContentLoaded", () => {
       link.classList.toggle("active", isActive);
       if (isActive) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
+      if (isActive && activeId !== current.id) {
+        activeId = current.id;
+        bringLinkIntoView(link);
+      }
     });
 
     // Scroll progress ring
