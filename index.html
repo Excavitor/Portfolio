@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Shad Abdullah Portfolio</title>
+    <title>Shad Abdullah · Backend Engineer · Django &amp; PostgreSQL</title>
     <meta
       name="description"
       content="Shad Abdullah, Backend Engineer building REST APIs and multi-tenant SaaS products with Django, Django REST Framework and PostgreSQL."
@@ -32,6 +32,44 @@
     />
     <meta name="twitter:image" content="https://excavitor.github.io/Portfolio/images/og-card.jpg" />
 
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Shad Abdullah",
+        "url": "https://excavitor.github.io/Portfolio/",
+        "image": "https://excavitor.github.io/Portfolio/images/my_photo_2.png",
+        "jobTitle": "Backend Engineer",
+        "worksFor": {
+          "@type": "Organization",
+          "name": "Brainicon Technology"
+        },
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "North South University"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Dhaka",
+          "addressCountry": "BD"
+        },
+        "email": "mailto:shad2000abdullah@gmail.com",
+        "knowsAbout": [
+          "Django",
+          "Django REST Framework",
+          "PostgreSQL",
+          "Docker",
+          "REST APIs",
+          "Multi-tenant SaaS",
+          "Machine Learning",
+          "NLP"
+        ],
+        "sameAs": [
+          "https://www.linkedin.com/in/shad-abdullah-a56038241/",
+          "https://github.com/Excavitor"
+        ]
+      }
+    </script>
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" />
     <!-- picks light/dark from day or night at the visitor's location, before first paint -->
@@ -39,9 +77,10 @@
     <link rel="icon" type="image/png" href="images/fav_icon.png" />
     <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
-    <script src="vendor/particles.min.js"></script>
+    <script src="vendor/particles.min.js" defer></script>
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <!-- Icons: Font Awesome Free 6.0.0 (CC BY 4.0, https://fontawesome.com/license/free), inlined so no icon font is downloaded -->
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
       <symbol id="i-angular" viewBox="0 0 448 512"><path d="M185.7 268.1h76.2l-38.1-91.6-38.1 91.6zM223.8 32L16 106.4l31.8 275.7 176 97.9 176-97.9 31.8-275.7zM354 373.8h-48.6l-26.2-65.4H168.6l-26.2 65.4H93.7L223.8 81.5z"/></symbol>
@@ -93,6 +132,9 @@
         <svg class="icon-check" viewBox="0 0 24 24">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
+        <svg class="icon-download" viewBox="0 0 24 24">
+          <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />
+        </svg>
       </span>
       <span class="sun-notice-text">
         <strong class="sun-notice-title" id="sunNoticeTitle"></strong>
@@ -122,6 +164,7 @@
       </button>
     </nav>
 
+    <main id="main">
     <section id="home">
       <div id="particles-js"></div>
       <div class="home-content">
@@ -134,7 +177,7 @@
           Django, Django REST Framework and PostgreSQL.
         </p>
         <div class="hero-actions">
-          <a href="images/cv1.pdf" class="btn" download>Download CV</a>
+          <a href="images/cv1.pdf" class="btn" download="Shad_Abdullah_CV.pdf">Download CV</a>
           <a href="#contact" class="btn btn-outline">Contact Me</a>
         </div>
         <div class="social-links hero-social">
@@ -160,7 +203,10 @@
       </div>
       <div class="about-content">
         <div class="about-image">
-          <img src="images/my_photo_2.png" alt="Shad Abdullah" width="360" height="385" loading="lazy" />
+          <picture>
+            <source srcset="images/my_photo_2.webp" type="image/webp" />
+            <img src="images/my_photo_2.png" alt="Shad Abdullah" width="360" height="385" loading="lazy" decoding="async" />
+          </picture>
         </div>
         <div class="about-text">
           <p>
@@ -301,7 +347,10 @@
         </div>
         <div class="publication-image">
           <a href="https://ieeexplore.ieee.org/document/10705230" target="_blank" rel="noopener">
-            <img src="images/ieee.png" alt="IEEE Xplore Digital Library" width="800" height="500" loading="lazy" />
+            <picture>
+              <source srcset="images/ieee.webp" type="image/webp" />
+              <img src="images/ieee.png" alt="IEEE Xplore Digital Library" width="800" height="500" loading="lazy" decoding="async" />
+            </picture>
           </a>
         </div>
       </div>
@@ -473,6 +522,8 @@
         </div>
       </div>
     </section>
+
+    </main>
 
     <div id="formModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-content">

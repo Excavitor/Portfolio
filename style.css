@@ -228,6 +228,31 @@ ul {
   white-space: nowrap;
 }
 
+/* keyboard users can jump past the navigation */
+.skip-link {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  z-index: 1400;
+  padding: 10px 16px;
+  font-weight: 600;
+  color: var(--secondary-color);
+  background-color: var(--primary-color);
+  border-radius: 6px;
+  transform: translateY(calc(-100% - 24px));
+  transition: transform 0.2s var(--ease-out);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* avoid a single word stranded on the last line */
+p,
+li {
+  text-wrap: pretty;
+}
+
 /* ==========================================================================
    Sections: one column, one width, left aligned
    ========================================================================== */
@@ -615,7 +640,8 @@ section > * {
 
 .sun-notice[data-icon="moon"] .icon-moon,
 .sun-notice[data-icon="sun"] .icon-sun,
-.sun-notice[data-icon="check"] .icon-check {
+.sun-notice[data-icon="check"] .icon-check,
+.sun-notice[data-icon="download"] .icon-download {
   display: block;
 }
 
@@ -827,7 +853,7 @@ section > * {
 }
 
 .about-text > p {
-  max-width: 68ch;
+  max-width: 62ch;
   margin-bottom: var(--s-4);
   color: var(--text);
 }
@@ -997,7 +1023,7 @@ section > * {
 }
 
 .publication-text p:not(.tag) {
-  max-width: 68ch;
+  max-width: 62ch;
   margin-bottom: var(--s-5);
   color: var(--text);
 }
@@ -1402,7 +1428,7 @@ section > * {
 }
 
 .experience-body ul {
-  max-width: 68ch;
+  max-width: 62ch;
 }
 
 .experience-body .btn {
@@ -2282,6 +2308,17 @@ footer {
 /* the footer is dark in both themes, so its focus ring uses the footer ink */
 footer :focus-visible {
   outline-color: var(--footer-ink);
+}
+
+@media (pointer: coarse) {
+  .footer-links a {
+    padding-block: 10px;
+    background-origin: content-box;
+  }
+
+  .footer-cmd {
+    min-height: 44px;
+  }
 }
 
 .footer-bottom {

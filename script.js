@@ -4,7 +4,10 @@ document.addEventListener("DOMContentLoaded", () => {
      ------------------------------------------------------------------ */
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  if (window.particlesJS && document.getElementById("particles-js")) {
+  /* Started after first paint so it never delays the page, and paused while
+     the hero is off screen or the tab is hidden (saves CPU and battery). */
+  const startParticles = () => {
+    if (!window.particlesJS || !document.getElementById("particles-js")) return;
     particlesJS("particles-js", {
       particles: {
         number: { value: 80, density: { enable: true, value_area: 800 } },
@@ -37,7 +40,31 @@ document.addEventListener("DOMContentLoaded", () => {
       },
       retina_detect: true,
     });
-  }
+
+    const pJS = window.pJSDom && window.pJSDom[0] && window.pJSDom[0].pJS;
+    if (!pJS || reduceMotion) return;
+
+    let heroVisible = true;
+    let running = true;
+    const setRunning = (shouldRun) => {
+      if (shouldRun === running) return;
+      running = shouldRun;
+      if (running) pJS.fn.vendors.draw();
+      else cancelAnimationFrame(pJS.fn.drawAnimFrame);
+    };
+    const update = () => setRunning(heroVisible && !document.hidden);
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        heroVisible = entry.isIntersecting;
+        update();
+      }).observe(document.getElementById("home"));
+    }
+    document.addEventListener("visibilitychange", update);
+  };
+
+  if ("requestIdleCallback" in window) requestIdleCallback(startParticles, { timeout: 1200 });
+  else setTimeout(startParticles, 200);
 
   /* ------------------------------------------------------------------
      Day / night theme
@@ -286,7 +313,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   navList.addEventListener("scroll", updateNavEdges, { passive: true });
   window.addEventListener("resize", updateNavEdges);
-  updateNavEdges();
+  requestAnimationFrame(updateNavEdges); // after first layout, so load never forces an extra one
 
   // One gentle nudge after the page settles so the sideways scroll is discoverable
   if (!reduceMotion) {
@@ -333,7 +360,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { passive: true }
   );
   window.addEventListener("resize", onScroll);
-  onScroll();
+  requestAnimationFrame(onScroll);
 
   const formModal = document.getElementById("formModal");
 
@@ -372,6 +399,32 @@ document.addEventListener("DOMContentLoaded", () => {
       event.preventDefault();
       // if copying is impossible, fall back to opening the mail app
       if (!(await copyEmail(link.dataset.copy))) window.location.href = link.href;
+    });
+  });
+
+  /* ------------------------------------------------------------------
+     CV download: confirm with a notification (file name + size)
+     ------------------------------------------------------------------ */
+  const formatBytes = (bytes) =>
+    bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
+
+  document.querySelectorAll("a[download]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const name = link.getAttribute("download") || link.href.split("/").pop();
+      const announce = (size) =>
+        showIsland({
+          icon: "download",
+          title: "Downloading CV",
+          detail: size ? `${name} · ${size}` : name,
+          hold: 3000,
+        });
+
+      // ask the server for the size, but never wait more than half a second
+      const timeout = new Promise((resolve) => setTimeout(resolve, 500, null));
+      const head = fetch(link.href, { method: "HEAD" })
+        .then((res) => Number(res.headers.get("content-length")) || null)
+        .catch(() => null);
+      Promise.race([head, timeout]).then((bytes) => announce(bytes ? formatBytes(bytes) : null));
     });
   });
 
