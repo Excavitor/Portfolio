@@ -179,8 +179,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ------------------------------------------------------------------
      Visitor counter (Abacus, abacus.jasoncameron.dev)
-     Each browser is counted once. Local previews and the owner's
-     browser (open the site once with ?owner) are never counted.
+     Every page load counts (refreshes and reopened tabs included).
+     Local previews and the owner's browser (open the site once with
+     ?owner) are never counted.
      If the service fails, the footer line stays hidden.
      ------------------------------------------------------------------ */
   const visitCount = document.getElementById("visitCount");
@@ -200,15 +201,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const isLocal =
       location.protocol === "file:" ||
       ["localhost", "127.0.0.1", "::1", ""].includes(location.hostname);
-    const shouldCount = !isLocal && !store.get("portfolio-owner") && !store.get("portfolio-visited");
+    const shouldCount = !isLocal && !store.get("portfolio-owner");
     const action = shouldCount ? "hit" : "get";
 
-    fetch(`https://abacus.jasoncameron.dev/${action}/excavitor-portfolio/visits`)
+    fetch(`https://abacus.jasoncameron.dev/${action}/excavitor-portfolio/visitors`)
       .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
       .then(({ value }) => {
         if (typeof value !== "number") return;
-        if (shouldCount) store.set("portfolio-visited", "1");
-        visitCount.textContent = `${value.toLocaleString("en-US")} ${value === 1 ? "visitor" : "visitors"}`;
+        visitCount.textContent = `${value.toLocaleString("en-US")} ${value === 1 ? "visit" : "visits"}`;
         visitCount.parentElement.hidden = false;
       })
       .catch(() => {});
