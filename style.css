@@ -260,20 +260,20 @@ section > * {
 }
 
 /* bullet lists shared by projects and experience */
-.project-card ul,
+.project-card > ul,
 .experience-body ul {
   display: grid;
   gap: var(--s-2);
 }
 
-.project-card li,
+.project-card > ul > li,
 .experience-body li {
   position: relative;
   padding-left: 18px;
   color: var(--text);
 }
 
-.project-card li::before,
+.project-card > ul > li::before,
 .experience-body li::before {
   content: "";
   position: absolute;
@@ -1057,7 +1057,7 @@ section > * {
   grid-column: 1 / -1;
 }
 
-.project-card--featured ul {
+.project-card--featured > ul {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--s-7);
 }
@@ -1072,6 +1072,293 @@ section > * {
 
 .project-card .tag {
   margin-bottom: var(--s-4);
+}
+
+/* ==========================================================================
+   Agami EMS request-flow diagram (inside the featured project card)
+   Vertical by default (phones, tablets); a horizontal pipeline on wide
+   screens. script.js steps a request through it: .is-active marks the
+   current stage, .is-flowing sends a dot along a link, .is-hit marks the
+   schema the request lands in.
+   ========================================================================== */
+.flow {
+  margin-top: var(--s-6);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--border);
+}
+
+.flow-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--s-3);
+  margin-bottom: var(--s-4);
+}
+
+.flow-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.flow-note {
+  order: 3;
+  flex-basis: 100%;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.flow-toggle {
+  order: 2;
+  margin-left: auto;
+  min-height: 32px;
+  padding: 4px 12px;
+  font: 600 0.75rem/1 var(--font);
+  color: var(--primary-color);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.flow-toggle:hover {
+  border-color: var(--primary-color);
+}
+
+.flow-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.flow-node {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition:
+    background-color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    color 0.35s var(--ease-out),
+    transform 0.35s var(--ease-out);
+}
+
+.flow-node strong {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.flow-node span {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  transition: color 0.35s var(--ease-out);
+}
+
+.flow-node code,
+.flow-chip code {
+  font: 600 0.8em/1 var(--mono);
+}
+
+.flow-tenant {
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--primary-color) !important;
+}
+
+.flow-node.is-done {
+  border-color: var(--primary-color);
+}
+
+.flow-node.is-active {
+  color: var(--secondary-color);
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  transform: scale(1.015);
+}
+
+.flow-node.is-active span,
+.flow-node.is-active .flow-tenant {
+  color: var(--secondary-color) !important;
+  opacity: 0.85;
+}
+
+/* links between stages: a hairline with a travelling dot */
+.flow-link {
+  position: relative;
+  justify-self: center;
+  width: 1px;
+  height: 22px;
+  background-color: var(--border);
+  transition: background-color 0.3s ease;
+}
+
+.flow-link::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background-color: var(--primary-color);
+  opacity: 0;
+}
+
+.flow-link.is-done {
+  background-color: var(--primary-color);
+}
+
+.flow-link.is-flowing::after {
+  animation: flowDown 0.45s cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+@keyframes flowDown {
+  0% { top: 0; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+@keyframes flowRight {
+  0% { left: 0; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+/* database: schemas as chips; the active institution's schema lights up */
+.flow-db {
+  gap: var(--s-3);
+}
+
+.flow-db-head {
+  display: grid;
+  gap: 2px;
+}
+
+.flow-schemas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.flow-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 7px 10px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  transition:
+    background-color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    color 0.35s var(--ease-out),
+    opacity 0.35s var(--ease-out);
+}
+
+.flow-chip code {
+  color: var(--primary-color);
+  transition: color 0.35s var(--ease-out);
+}
+
+.flow-chip--shared {
+  border-style: dashed;
+}
+
+.flow-chip.is-hit {
+  color: var(--secondary-color);
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.flow-chip.is-hit code {
+  color: var(--secondary-color);
+}
+
+/* while the request is in the database, the other institutions recede */
+.flow-db.is-active .flow-chip:not(.is-hit):not(.flow-chip--shared) {
+  opacity: 0.45;
+}
+
+.flow-db.is-active {
+  color: var(--primary-color);
+  background-color: var(--surface);
+  transform: none;
+}
+
+.flow-db.is-active span {
+  color: var(--text-muted) !important;
+  opacity: 1;
+}
+
+.flow-db.is-active .flow-chip.is-hit {
+  color: var(--secondary-color) !important;
+}
+
+.flow-caption {
+  min-height: 3em;
+  margin-top: var(--s-4);
+  font-size: 0.875rem;
+  color: var(--text);
+}
+
+/* wide screens: the five stages in a row, the database underneath */
+@media (min-width: 960px) {
+  .flow-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr) 24px) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .flow-link {
+    align-self: center;
+    width: 100%;
+    height: 1px;
+  }
+
+  .flow-link::after {
+    top: 50%;
+    left: 0;
+  }
+
+  .flow-link.is-flowing::after {
+    animation-name: flowRight;
+  }
+
+  .flow-link--down {
+    grid-column: 9;
+    grid-row: 2;
+    width: 1px;
+    height: 24px;
+  }
+
+  .flow-link--down::after {
+    left: 50%;
+    top: 0;
+  }
+
+  .flow-link--down.is-flowing::after {
+    animation-name: flowDown;
+  }
+
+  .flow-db {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-5);
+  }
+
+  .flow-schemas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* ==========================================================================
@@ -2286,7 +2573,7 @@ footer :focus-visible {
   }
 
   .projects-content,
-  .project-card--featured ul {
+  .project-card--featured > ul {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -2484,6 +2771,7 @@ footer :focus-visible {
   .about-image,
   .about-buttons,
   .publication-image,
+  .flow,
   .section-divider,
   .btn,
   #contact {
@@ -2662,22 +2950,22 @@ footer :focus-visible {
     break-inside: avoid;
   }
 
-  .project-card--featured ul {
+  .project-card--featured > ul {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .project-card ul,
+  .project-card > ul,
   .experience-body ul {
     gap: 1.5pt;
     max-width: none;
   }
 
-  .project-card li,
+  .project-card > ul > li,
   .experience-body li {
     padding-left: 10pt;
   }
 
-  .project-card li::before,
+  .project-card > ul > li::before,
   .experience-body li::before {
     top: 0.62em;
     width: 3pt;

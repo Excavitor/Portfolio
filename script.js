@@ -488,7 +488,7 @@ document.addEventListener("DOMContentLoaded", () => {
           type: tags.filter((t) => t !== year).join(" · "),
           year: year ? Number(year) : null,
           featured: card.classList.contains("project-card--featured"),
-          highlights: $$("li", card).map(text),
+          highlights: $$(":scope > ul > li", card).map(text),
         };
       });
 
@@ -811,6 +811,128 @@ document.addEventListener("DOMContentLoaded", () => {
       event.preventDefault();
       if (openLayer === cmdk) closeDialog(cmdk);
       else openCommands();
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Agami EMS request flow: a request travels user -> Gunicorn -> tenant
+     router -> JWT auth -> REST API -> its own PostgreSQL schema. Each run
+     comes from a different institution to show tenant isolation.
+     Runs only while visible; pausable; static with reduced motion.
+     ------------------------------------------------------------------ */
+  const flow = document.getElementById("agamiFlow");
+
+  if (flow) {
+    const stages = Array.from(flow.querySelectorAll(".flow-node"));
+    const links = Array.from(flow.querySelectorAll(".flow-link"));
+    const chips = Array.from(flow.querySelectorAll(".flow-chip"));
+    const tenantLabel = flow.querySelector(".flow-tenant");
+    const schemaLabel = flow.querySelector(".flow-schema");
+    const caption = document.getElementById("flowCaption");
+    const toggle = flow.querySelector(".flow-toggle");
+
+    const tenants = [
+      { name: "Institution A", schema: "tenant_a" },
+      { name: "Institution B", schema: "tenant_b" },
+      { name: "Institution C", schema: "tenant_c" },
+    ];
+
+    const captions = (t) => [
+      `A user from ${t.name} sends an API request.`,
+      "Gunicorn hands it to the Django app running in Docker.",
+      `django-tenants matches ${t.name} to its own schema, ${t.schema}.`,
+      "The group-aware JWT confirms the user's role in this institution's portal.",
+      "A Django REST Framework view runs the request (Campus, People, Exams or Finance).",
+      `The query runs only inside ${t.schema}. Other institutions' data is never touched.`,
+    ];
+
+    const setTenant = (t) => {
+      tenantLabel.textContent = t.name;
+      schemaLabel.textContent = t.schema;
+      chips.forEach((chip) => chip.classList.toggle("is-hit", chip.dataset.schema === t.schema));
+    };
+
+    const reset = () => {
+      stages.forEach((node) => node.classList.remove("is-active", "is-done"));
+      links.forEach((link) => link.classList.remove("is-flowing", "is-done"));
+    };
+
+    let runId = 0;
+    let visible = false;
+    let paused = reduceMotion;
+    const STOP = Symbol("stop");
+    const wait = (ms, id) =>
+      new Promise((resolve, reject) => setTimeout(() => (id === runId ? resolve() : reject(STOP)), ms));
+
+    const run = async (id) => {
+      for (let round = 0; ; round++) {
+        const tenant = tenants[round % tenants.length];
+        const lines = captions(tenant);
+        reset();
+        setTenant(tenant);
+        for (let i = 0; i < stages.length; i++) {
+          if (i > 0) {
+            const link = links[i - 1];
+            link.classList.add("is-flowing");
+            await wait(450, id);
+            link.classList.remove("is-flowing");
+            link.classList.add("is-done");
+          }
+          stages[i].classList.add("is-active");
+          caption.textContent = lines[i];
+          const last = i === stages.length - 1;
+          await wait(last ? 2600 : 1100, id);
+          if (!last) {
+            stages[i].classList.remove("is-active");
+            stages[i].classList.add("is-done");
+          }
+        }
+        await wait(500, id);
+      }
+    };
+
+    const start = () => {
+      if (paused || !visible || document.hidden) return;
+      runId++;
+      run(runId).catch((err) => {
+        if (err !== STOP) throw err;
+      });
+    };
+    const stop = () => {
+      runId++;
+    };
+
+    const labelToggle = () => {
+      toggle.textContent = paused ? "Play" : "Pause";
+      toggle.setAttribute("aria-pressed", String(paused));
+      toggle.setAttribute("aria-label", paused ? "Play the request flow animation" : "Pause the request flow animation");
+    };
+
+    toggle.hidden = false;
+    labelToggle();
+    toggle.addEventListener("click", () => {
+      paused = !paused;
+      labelToggle();
+      if (paused) stop();
+      else start();
+    });
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        ([entry]) => {
+          const nowVisible = entry.isIntersecting;
+          if (nowVisible === visible) return;
+          visible = nowVisible;
+          if (visible) start();
+          else stop();
+        },
+        { threshold: 0.35 }
+      ).observe(flow);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else start();
     });
   }
 

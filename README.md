@@ -23,6 +23,7 @@ The website has a clean, minimalist black-and-white design with smooth animation
 
 - **Day / Night Theme**: Picks light or dark from the real sunrise and sunset at the visitor's location (estimated from their time zone, no permission prompt), greets them with an iPhone-style notification ("It's night in Dhaka"), and switches by itself at sunrise/sunset while the page is open. The toggle in the navigation bar overrides it for the rest of the visit
 - **View as API**: The `GET /api/shad-abdullah` chip in the hero shows the whole portfolio as a JSON API response (built from the page itself, Django REST Framework-style `count`/`results` lists, linked endpoints, copy button)
+- **Agami EMS Request Flow**: An animated diagram in the Agami EMS card that follows one request through Gunicorn, tenant routing, JWT auth and the REST API into that institution's own PostgreSQL schema (pausable; runs only while on screen)
 - **Command Menu**: Press `/` or `Ctrl+K` (or tap "Commands" in the footer) for a terminal-style menu: `about`, `projects`, `api`, `cv`, `email`, `theme`, `print` and more
 - **Copy Email**: Tapping the email address in the Contact section copies it and confirms with a notification
 - **Print-ready CV**: Printing the page (`Ctrl+P` or the `print` command) produces a clean black-and-white CV

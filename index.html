@@ -264,6 +264,59 @@
             <li>Built core modules: Campus, People, Exams and Finance.</li>
             <li>Containerized the stack with Docker and Docker Compose; served via Gunicorn and WhiteNoise.</li>
           </ul>
+
+          <!-- animated request flow: one codebase, one schema per institution (script.js drives it) -->
+          <figure class="flow" id="agamiFlow">
+            <figcaption class="flow-head">
+              <span class="flow-title">How one request flows</span>
+              <span class="flow-note">Simplified · schema names are illustrative</span>
+              <button type="button" class="flow-toggle" aria-pressed="false" hidden>Pause</button>
+            </figcaption>
+
+            <div class="flow-grid">
+              <div class="flow-node">
+                <strong>Portal user</strong>
+                <span>Request from <span class="flow-tenant">Institution A</span></span>
+              </div>
+              <span class="flow-link" aria-hidden="true"></span>
+              <div class="flow-node">
+                <strong>Gunicorn</strong>
+                <span>Django in Docker · static files via WhiteNoise</span>
+              </div>
+              <span class="flow-link" aria-hidden="true"></span>
+              <div class="flow-node">
+                <strong>Tenant router</strong>
+                <span>django-tenants → <code class="flow-schema">tenant_a</code></span>
+              </div>
+              <span class="flow-link" aria-hidden="true"></span>
+              <div class="flow-node">
+                <strong>JWT auth</strong>
+                <span>Group-aware roles · Google OAuth · reCAPTCHA</span>
+              </div>
+              <span class="flow-link" aria-hidden="true"></span>
+              <div class="flow-node">
+                <strong>REST API</strong>
+                <span>DRF · Campus · People · Exams · Finance</span>
+              </div>
+              <span class="flow-link flow-link--down" aria-hidden="true"></span>
+              <div class="flow-node flow-db">
+                <div class="flow-db-head">
+                  <strong>PostgreSQL</strong>
+                  <span>One database · an isolated schema per institution</span>
+                </div>
+                <ul class="flow-schemas" aria-label="Schemas">
+                  <li class="flow-chip flow-chip--shared" data-schema="public"><code>public</code> shared</li>
+                  <li class="flow-chip is-hit" data-schema="tenant_a"><code>tenant_a</code> Institution A</li>
+                  <li class="flow-chip" data-schema="tenant_b"><code>tenant_b</code> Institution B</li>
+                  <li class="flow-chip" data-schema="tenant_c"><code>tenant_c</code> Institution C</li>
+                </ul>
+              </div>
+            </div>
+
+            <p class="flow-caption" id="flowCaption">
+              One codebase serves every institution; each request only touches its own schema.
+            </p>
+          </figure>
         </article>
 
         <article class="project-card">
