@@ -32,6 +32,9 @@
           <circle cx="12" cy="12" r="4.2" />
           <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.55 1.55M17.15 17.15l1.55 1.55M5.3 18.7l1.55-1.55M17.15 6.85l1.55-1.55" />
         </svg>
+        <svg class="icon-check" viewBox="0 0 24 24">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
       </span>
       <span class="sun-notice-text">
         <strong class="sun-notice-title" id="sunNoticeTitle"></strong>
@@ -80,6 +83,15 @@
           <a href="https://www.linkedin.com/in/shad-abdullah-a56038241/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
           <a href="https://github.com/Excavitor" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
         </div>
+        <button type="button" class="api-chip" id="apiOpen" aria-haspopup="dialog">
+          <span class="api-chip-method">GET</span>
+          <span class="api-chip-path">/api/shad-abdullah</span>
+          <svg class="api-chip-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+          <span class="visually-hidden">: view this portfolio as a JSON API response</span>
+        </button>
+        <p class="print-only print-contact">
+          shad2000abdullah@gmail.com · Dhaka, Bangladesh · linkedin.com/in/shad-abdullah-a56038241 · github.com/Excavitor
+        </p>
       </div>
     </section>
 
@@ -227,6 +239,7 @@
             stopping, and batch size were tested to optimize performance.
           </p>
           <a href="https://ieeexplore.ieee.org/document/10705230" class="btn" target="_blank" rel="noopener">View Publication</a>
+          <p class="print-only">ieeexplore.ieee.org/document/10705230</p>
         </div>
         <div class="publication-image">
           <a href="https://ieeexplore.ieee.org/document/10705230" target="_blank" rel="noopener">
@@ -340,7 +353,7 @@
             opportunities, or just to say hello. I'm always open to discussing
             new projects and ideas.
           </p>
-          <p><i class="fas fa-envelope" aria-hidden="true"></i> <a href="mailto:shad2000abdullah@gmail.com">shad2000abdullah@gmail.com</a></p>
+          <p><i class="fas fa-envelope" aria-hidden="true"></i> <a href="mailto:shad2000abdullah@gmail.com" class="copy-email" data-copy="shad2000abdullah@gmail.com" title="Copy email address">shad2000abdullah@gmail.com<i class="far fa-copy copy-hint" aria-hidden="true"></i></a></p>
           <p><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Dhaka, Bangladesh</p>
           <div class="social-links">
             <a href="https://www.linkedin.com/in/shad-abdullah-a56038241/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
@@ -395,6 +408,11 @@
         </nav>
         <div class="footer-bottom">
           <p class="footer-copy">&copy; 2026 Shad Abdullah. All Rights Reserved.</p>
+          <button type="button" class="footer-cmd" id="cmdkOpen" aria-haspopup="dialog">
+            <span class="footer-cmd-prompt" aria-hidden="true">$</span>
+            Commands
+            <kbd class="key-hint">/</kbd>
+          </button>
           <p class="footer-visits" hidden>
             <i class="fas fa-eye" aria-hidden="true"></i>
             <span id="visitCount"></span>
@@ -402,6 +420,59 @@
         </div>
       </div>
     </footer>
+
+    <!-- "View as API": the portfolio as a JSON response (built from this page by script.js) -->
+    <div class="layer api-view" id="apiView" role="dialog" aria-modal="true" aria-labelledby="apiPath" hidden>
+      <div class="layer-panel api-panel">
+        <header class="api-bar">
+          <p class="api-request">
+            <span class="api-method">GET</span>
+            <span class="api-path" id="apiPath">/api/shad-abdullah</span>
+          </p>
+          <button type="button" class="icon-btn" data-close aria-label="Close API view">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </header>
+        <div class="api-tabs" id="apiTabs" role="tablist" aria-label="Endpoints"></div>
+        <div class="api-status" aria-live="polite">
+          <span class="api-code" id="apiCode">…</span>
+          <span class="api-meta">application/json</span>
+          <span class="api-meta" id="apiSize"></span>
+          <button type="button" class="api-copy" id="apiCopy">
+            <i class="far fa-copy" aria-hidden="true"></i> Copy
+          </button>
+        </div>
+        <pre class="api-body" tabindex="0" aria-label="JSON response"><code id="apiBody"></code></pre>
+      </div>
+    </div>
+
+    <!-- command menu: press / or Ctrl+K -->
+    <div class="layer cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Command menu" hidden>
+      <div class="layer-panel cmdk-panel">
+        <div class="cmdk-input-row">
+          <span class="cmdk-prompt" aria-hidden="true">$</span>
+          <input
+            id="cmdkInput"
+            type="text"
+            role="combobox"
+            aria-controls="cmdkList"
+            aria-expanded="true"
+            aria-autocomplete="list"
+            placeholder="Type a command…"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <button type="button" class="cmdk-esc" data-close aria-label="Close command menu">esc</button>
+        </div>
+        <ul class="cmdk-list" id="cmdkList" role="listbox" aria-label="Commands"></ul>
+        <p class="cmdk-foot key-hint-row">
+          <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+          <span><kbd>↵</kbd> run</span>
+          <span><kbd>esc</kbd> close</span>
+        </p>
+      </div>
+    </div>
 
     <script src="script.js"></script>
   </body>

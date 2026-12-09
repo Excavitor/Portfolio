@@ -121,20 +121,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }, T.shrink + T.iconLinger + T.fade);
   };
 
-  const showNotice = (sun, justChanged) => {
-    if (!notice || !sun) return;
+  // Show the island: icon first, then the message. icon: "moon" | "sun" | "check"
+  const showIsland = ({ icon, title, detail, hold = T.hold }) => {
+    if (!notice) return;
     clearNoticeTimers();
-    const isNight = sun.phase === "night";
-    const place = sun.city ? `in ${sun.city}` : "where you are";
-
-    noticeTitle.textContent = justChanged
-      ? isNight ? `The sun just set ${place}` : `The sun is up ${place}`
-      : isNight ? `It's night ${place}` : `It's daytime ${place}`;
-
-    let detail = isNight ? "Dark mode on" : "Light mode on";
-    if (sun.next) detail += ` · ${sun.next.type} at ${formatTime(sun.next.at)}`;
-    noticeDetail.textContent = detail;
-    notice.dataset.phase = sun.phase;
+    noticeTitle.textContent = title;
+    noticeDetail.textContent = detail || "";
+    notice.dataset.icon = icon;
 
     // Reset, then measure the expanded size so the text never reflows mid-animation
     notice.className = "sun-notice is-measure";
@@ -153,7 +146,19 @@ document.addEventListener("DOMContentLoaded", () => {
       notice.classList.add("is-open"); // 2. expands to the message
       notice.dataset.state = "open";
     }, T.expand);
-    later(hideNotice, T.expand + T.hold); // 3 + 4. shrink to icon, then fade
+    later(hideNotice, T.expand + hold); // 3 + 4. shrink to icon, then fade
+  };
+
+  const showNotice = (sun, justChanged) => {
+    if (!sun) return;
+    const isNight = sun.phase === "night";
+    const place = sun.city ? `in ${sun.city}` : "where you are";
+    const title = justChanged
+      ? isNight ? `The sun just set ${place}` : `The sun is up ${place}`
+      : isNight ? `It's night ${place}` : `It's daytime ${place}`;
+    let detail = isNight ? "Dark mode on" : "Light mode on";
+    if (sun.next) detail += ` · ${sun.next.type} at ${formatTime(sun.next.at)}`;
+    showIsland({ icon: isNight ? "moon" : "sun", title, detail });
   };
 
   if (notice) {
@@ -333,6 +338,482 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("resize", onScroll);
   onScroll();
 
+  const formModal = document.getElementById("formModal");
+
+  /* ------------------------------------------------------------------
+     Copy to clipboard (email address, JSON)
+     ------------------------------------------------------------------ */
+  const copyText = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // older browsers / insecure contexts
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      area.remove();
+      return ok;
+    }
+  };
+
+  const copyEmail = async (email) => {
+    if (await copyText(email)) {
+      showIsland({ icon: "check", title: "Email copied", detail: email, hold: 2600 });
+      return true;
+    }
+    return false;
+  };
+
+  document.querySelectorAll("[data-copy]").forEach((link) => {
+    link.addEventListener("click", async (event) => {
+      event.preventDefault();
+      // if copying is impossible, fall back to opening the mail app
+      if (!(await copyEmail(link.dataset.copy))) window.location.href = link.href;
+    });
+  });
+
+  /* ------------------------------------------------------------------
+     Dialog layers (API view, command menu): open/close, focus, scroll lock
+     ------------------------------------------------------------------ */
+  let openLayer = null;
+  let layerReturnFocus = null;
+
+  const focusables = (el) =>
+    Array.from(el.querySelectorAll('button, [href], input, [tabindex]:not([tabindex="-1"])')).filter(
+      (node) => !node.disabled && node.offsetParent !== null
+    );
+
+  const openDialog = (layer, focusTarget) => {
+    if (openLayer === layer) return;
+    if (openLayer) closeDialog(openLayer, false);
+    layerReturnFocus = document.activeElement;
+    openLayer = layer;
+    layer.hidden = false;
+    root.classList.add("is-locked");
+    void layer.offsetWidth;
+    layer.classList.add("is-open");
+    (focusTarget || focusables(layer)[0])?.focus({ preventScroll: true });
+  };
+
+  const closeDialog = (layer, restoreFocus = true) => {
+    if (!layer || layer.hidden) return;
+    layer.classList.remove("is-open");
+    if (openLayer === layer) openLayer = null;
+    if (!openLayer) root.classList.remove("is-locked");
+    setTimeout(() => {
+      if (!layer.classList.contains("is-open")) layer.hidden = true;
+    }, reduceMotion ? 0 : 320);
+    if (restoreFocus && layerReturnFocus && document.contains(layerReturnFocus)) {
+      layerReturnFocus.focus({ preventScroll: true });
+    }
+  };
+
+  document.querySelectorAll(".layer").forEach((layer) => {
+    layer.addEventListener("click", (event) => {
+      if (event.target === layer || event.target.closest("[data-close]")) closeDialog(layer);
+    });
+    layer.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        closeDialog(layer);
+      } else if (event.key === "Tab") {
+        // keep keyboard focus inside the dialog
+        const items = focusables(layer);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------------
+     "View as API": this portfolio as a JSON response
+     The data is read from the page itself, so it always matches the CV.
+     Lists follow Django REST Framework's paginated shape (count/results).
+     ------------------------------------------------------------------ */
+  const apiView = document.getElementById("apiView");
+  const apiOpen = document.getElementById("apiOpen");
+
+  if (apiView) {
+    const API_BASE = "/api/shad-abdullah";
+    const apiTabs = document.getElementById("apiTabs");
+    const apiPath = document.getElementById("apiPath");
+    const apiCode = document.getElementById("apiCode");
+    const apiSize = document.getElementById("apiSize");
+    const apiBody = document.getElementById("apiBody");
+    const apiCopy = document.getElementById("apiCopy");
+
+    const text = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");
+    const $ = (selector, scope = document) => scope.querySelector(selector);
+    const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
+    const absolute = (href) => new URL(href, location.href).href;
+    const list = (results) => ({ count: results.length, next: null, previous: null, results });
+
+    const splitPeriod = (period) => {
+      const [from, to] = period.split(/\s+[–-]\s+/);
+      return { from: from || period, to: to || null };
+    };
+
+    const profileLinks = () => ({
+      email: $(".copy-email")?.dataset.copy || null,
+      linkedin: $('.contact-info a[href*="linkedin"]')?.href || null,
+      github: $('.contact-info a[href*="github"]')?.href || null,
+    });
+
+    const getSkills = () =>
+      $$(".skill-category").map((cat) => ({
+        category: text($("h3", cat)),
+        items: $$(".skill-item", cat).map(text),
+      }));
+
+    const getProjects = () =>
+      $$(".project-card").map((card) => {
+        const tags = text($(".tag", card)).split(" · ");
+        const year = tags.find((t) => /^\d{4}$/.test(t));
+        return {
+          name: text($("h3", card)),
+          type: tags.filter((t) => t !== year).join(" · "),
+          year: year ? Number(year) : null,
+          featured: card.classList.contains("project-card--featured"),
+          highlights: $$("li", card).map(text),
+        };
+      });
+
+    const getExperience = () =>
+      $$(".experience-item").map((item) => {
+        const period = text($(".date", item));
+        return {
+          role: text($("h3", item)),
+          company: text($(".org", item)),
+          period: splitPeriod(period),
+          current: /present/i.test(period),
+          highlights: $$("li", item).map(text),
+        };
+      });
+
+    const getPublication = () => {
+      const pub = $(".publication-text");
+      const [venue, year, field] = text($(".tag", pub)).split(" · ");
+      return {
+        title: text($("h3", pub)),
+        venue: venue || null,
+        year: year ? Number(year) : null,
+        field: field || null,
+        url: $("a.btn", pub)?.href || null,
+        abstract: text($("p:not(.tag):not(.print-only)", pub)),
+      };
+    };
+
+    const getContact = () => ({
+      ...profileLinks(),
+      location: text($$(".contact-info p")[2]),
+      message_form: absolute("#contact"),
+    });
+
+    const getEducation = () => {
+      const edu = $(".education");
+      const [period, place] = text($(".date", edu)).split(" · ");
+      return {
+        degree: text($("strong", edu)),
+        institution: text($("p", edu)).split(",").slice(1).join(",").trim(),
+        period: splitPeriod(period || ""),
+        location: place || null,
+      };
+    };
+
+    const links = (self) => ({
+      self,
+      profile: API_BASE,
+      skills: `${API_BASE}/skills`,
+      projects: `${API_BASE}/projects`,
+      experience: `${API_BASE}/experience`,
+      publication: `${API_BASE}/publication`,
+      contact: `${API_BASE}/contact`,
+    });
+
+    const endpoints = {
+      profile: () => {
+        const current = getExperience().find((job) => job.current);
+        return {
+          name: text($(".masked-text")),
+          role: text($(".subtitle")),
+          summary: text($(".hero-intro")),
+          location: getContact().location,
+          current_position: current
+            ? { title: current.role, company: current.company, since: current.period.from }
+            : null,
+          education: getEducation(),
+          skills: getSkills(),
+          projects: getProjects().map(({ name, type, year }) => ({ name, type, year })),
+          publication: (({ title, venue, year, url }) => ({ title, venue, year, url }))(getPublication()),
+          contact: profileLinks(),
+          cv: absolute($(".hero-actions a[download]")?.getAttribute("href") || "images/cv1.pdf"),
+          _links: links(API_BASE),
+        };
+      },
+      skills: () => ({ ...list(getSkills()), _links: { self: `${API_BASE}/skills`, profile: API_BASE } }),
+      projects: () => ({ ...list(getProjects()), _links: { self: `${API_BASE}/projects`, profile: API_BASE } }),
+      experience: () => ({ ...list(getExperience()), _links: { self: `${API_BASE}/experience`, profile: API_BASE } }),
+      publication: () => ({ ...getPublication(), _links: { self: `${API_BASE}/publication`, profile: API_BASE } }),
+      contact: () => ({ ...getContact(), _links: { self: `${API_BASE}/contact`, profile: API_BASE } }),
+    };
+
+    const pathFor = (name) => (name === "profile" ? API_BASE : `${API_BASE}/${name}`);
+    const nameForPath = (path) =>
+      Object.keys(endpoints).find((name) => pathFor(name) === path) || null;
+
+    // Tabs, one per endpoint
+    Object.keys(endpoints).forEach((name) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "api-tab";
+      tab.setAttribute("role", "tab");
+      tab.dataset.endpoint = name;
+      tab.textContent = name === "profile" ? "/" : `/${name}`;
+      apiTabs.appendChild(tab);
+    });
+
+    // JSON -> highlighted lines. Keys, strings, numbers and literals get their own
+    // class; URLs become links and API paths become endpoint buttons.
+    const escapeHtml = (value) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const TOKEN = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g;
+
+    const highlightLine = (line) =>
+      escapeHtml(line).replace(TOKEN, (match, str, colon, literal, number) => {
+        if (str && colon) return `<span class="j-key">${str}</span><span class="j-punc">:</span>`;
+        if (str) {
+          const raw = str.slice(1, -1);
+          const endpoint = nameForPath(raw);
+          if (endpoint) {
+            return `<button type="button" class="j-str j-link" data-endpoint="${endpoint}">${str}</button>`;
+          }
+          if (/^(https?:\/\/|mailto:)/.test(raw)) {
+            return `<a class="j-str j-link" href="${raw}" target="_blank" rel="noopener">${str}</a>`;
+          }
+          return `<span class="j-str">${str}</span>`;
+        }
+        if (literal) return `<span class="j-lit">${literal}</span>`;
+        return `<span class="j-num">${number}</span>`;
+      });
+
+    const renderJson = (json) => {
+      apiBody.innerHTML = json
+        .split("\n")
+        .map((line, i) => {
+          const indent = line.length - line.trimStart().length;
+          const delay = Math.min(i, 45) * 12;
+          return `<span class="ln" style="--ind:${indent}ch;--d:${delay}ms"><span class="ln-code">${highlightLine(line.trimStart())}</span></span>`;
+        })
+        .join("");
+    };
+
+    let currentJson = "";
+    let requestTimer = null;
+
+    const request = (name) => {
+      clearTimeout(requestTimer);
+      apiTabs.querySelectorAll(".api-tab").forEach((tab) => {
+        const active = tab.dataset.endpoint === name;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", String(active));
+        if (active) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      });
+      apiPath.textContent = pathFor(name);
+      currentJson = JSON.stringify(endpoints[name](), null, 2);
+
+      // a short "in flight" moment, then the response streams in
+      apiView.classList.add("is-loading");
+      apiCode.textContent = "pending";
+      apiSize.textContent = "";
+      apiBody.innerHTML = "";
+      requestTimer = setTimeout(() => {
+        apiView.classList.remove("is-loading");
+        apiCode.textContent = "200 OK";
+        const bytes = new Blob([currentJson]).size;
+        apiSize.textContent = bytes > 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${bytes} B`;
+        renderJson(currentJson);
+        apiBody.parentElement.scrollTop = 0;
+      }, reduceMotion ? 0 : 320);
+    };
+
+    apiTabs.addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-endpoint]");
+      if (tab) request(tab.dataset.endpoint);
+    });
+    apiBody.addEventListener("click", (event) => {
+      const link = event.target.closest("button[data-endpoint]");
+      if (link) request(link.dataset.endpoint);
+    });
+    apiCopy.addEventListener("click", async () => {
+      if (currentJson && (await copyText(currentJson))) {
+        showIsland({ icon: "check", title: "JSON copied", detail: apiPath.textContent, hold: 2400 });
+      }
+    });
+
+    window.openApiView = (name = "profile") => {
+      openDialog(apiView, apiView.querySelector("[data-close]"));
+      request(name);
+    };
+
+    apiOpen?.addEventListener("click", () => window.openApiView());
+  }
+
+  /* ------------------------------------------------------------------
+     Command menu: press "/" or Ctrl/⌘+K (or tap "Commands" in the footer)
+     ------------------------------------------------------------------ */
+  const cmdk = document.getElementById("cmdk");
+
+  if (cmdk) {
+    const input = document.getElementById("cmdkInput");
+    const listEl = document.getElementById("cmdkList");
+    const goTo = (id) => () => {
+      document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    };
+    const openUrl = (url) => () => window.open(url, "_blank", "noopener");
+
+    const commands = [
+      { name: "about", label: "Go to About", run: goTo("about"), keys: "bio education" },
+      { name: "skills", label: "Go to Skills", run: goTo("skills"), keys: "stack tech" },
+      { name: "publication", label: "Go to Publication", run: goTo("publication"), keys: "ieee paper research" },
+      { name: "projects", label: "Go to Projects", run: goTo("projects"), keys: "work agami" },
+      { name: "experience", label: "Go to Experience", run: goTo("experience"), keys: "jobs work career" },
+      { name: "contact", label: "Go to Contact", run: goTo("contact"), keys: "message hire" },
+      { name: "api", label: "View this portfolio as a JSON API", run: () => window.openApiView?.(), keys: "json rest get" },
+      {
+        name: "cv",
+        label: "Download CV (PDF)",
+        run: () => document.querySelector(".hero-actions a[download]")?.click(),
+        keys: "resume pdf download",
+      },
+      { name: "print", label: "Print CV", run: () => setTimeout(() => window.print(), 350), keys: "resume paper pdf" },
+      {
+        name: "email",
+        label: "Copy email address",
+        run: () => {
+          const link = document.querySelector(".copy-email");
+          if (link) copyEmail(link.dataset.copy);
+        },
+        keys: "mail contact copy",
+      },
+      {
+        name: "theme",
+        label: () => `Switch to ${currentTheme() === "dark" ? "light" : "dark"} theme`,
+        run: () => themeToggle?.click(),
+        keys: "dark light mode night day",
+      },
+      { name: "linkedin", label: "Open LinkedIn", run: openUrl("https://www.linkedin.com/in/shad-abdullah-a56038241/"), keys: "social" },
+      { name: "github", label: "Open GitHub", run: openUrl("https://github.com/Excavitor"), keys: "code social repos" },
+      { name: "top", label: "Back to top", run: goTo("home"), keys: "home start" },
+    ];
+
+    let matches = commands;
+    let active = 0;
+
+    const labelOf = (cmd) => (typeof cmd.label === "function" ? cmd.label() : cmd.label);
+
+    const render = () => {
+      const query = input.value.trim().toLowerCase().replace(/^\$\s*/, "");
+      matches = !query
+        ? commands
+        : commands
+            .filter((c) => `${c.name} ${labelOf(c)} ${c.keys}`.toLowerCase().includes(query))
+            .sort((a, b) => b.name.startsWith(query) - a.name.startsWith(query));
+      active = Math.min(active, Math.max(matches.length - 1, 0));
+
+      if (!matches.length) {
+        listEl.innerHTML = `<li class="cmdk-empty">command not found: ${query.replace(/[<>&]/g, "")}</li>`;
+        input.removeAttribute("aria-activedescendant");
+        return;
+      }
+      listEl.innerHTML = matches
+        .map(
+          (c, i) =>
+            `<li id="cmd-${c.name}" role="option" class="cmdk-item${i === active ? " is-active" : ""}" aria-selected="${i === active}" data-index="${i}">
+              <span class="cmdk-name">${c.name}</span><span class="cmdk-label">${labelOf(c)}</span>
+            </li>`
+        )
+        .join("");
+      input.setAttribute("aria-activedescendant", `cmd-${matches[active].name}`);
+    };
+
+    const setActive = (index) => {
+      if (!matches.length) return;
+      active = (index + matches.length) % matches.length;
+      listEl.querySelectorAll(".cmdk-item").forEach((item, i) => {
+        item.classList.toggle("is-active", i === active);
+        item.setAttribute("aria-selected", String(i === active));
+        if (i === active) item.scrollIntoView({ block: "nearest" });
+      });
+      input.setAttribute("aria-activedescendant", `cmd-${matches[active].name}`);
+    };
+
+    const runCommand = (cmd) => {
+      if (!cmd) return;
+      closeDialog(cmdk, false);
+      // let the menu close first so focus and scrolling land on the page
+      setTimeout(() => cmd.run(), reduceMotion ? 0 : 120);
+    };
+
+    const openCommands = () => {
+      input.value = "";
+      active = 0;
+      render();
+      openDialog(cmdk, input);
+    };
+
+    input.addEventListener("input", () => {
+      active = 0;
+      render();
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setActive(active + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setActive(active - 1);
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        runCommand(matches[active]);
+      }
+    });
+    listEl.addEventListener("click", (event) => {
+      const item = event.target.closest(".cmdk-item");
+      if (item) runCommand(matches[Number(item.dataset.index)]);
+    });
+    listEl.addEventListener("pointermove", (event) => {
+      const item = event.target.closest(".cmdk-item");
+      if (item && Number(item.dataset.index) !== active) setActive(Number(item.dataset.index));
+    });
+
+    document.getElementById("cmdkOpen")?.addEventListener("click", openCommands);
+
+    document.addEventListener("keydown", (event) => {
+      const typing = event.target.closest?.("input, textarea, select, [contenteditable='true']");
+      const isShortcut =
+        ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") ||
+        (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey);
+      if (!isShortcut) return;
+      if (formModal?.classList.contains("show")) return;
+      event.preventDefault();
+      if (openLayer === cmdk) closeDialog(cmdk);
+      else openCommands();
+    });
+  }
+
   /* ------------------------------------------------------------------
      Visitor counter (Abacus, abacus.jasoncameron.dev)
      Every page load counts (refreshes and reopened tabs included).
@@ -374,7 +855,6 @@ document.addEventListener("DOMContentLoaded", () => {
      Contact form with status modal
      ------------------------------------------------------------------ */
   const contactForm = document.getElementById("contactForm");
-  const formModal = document.getElementById("formModal");
   const closeModal = document.getElementById("closeModal");
   const submitBtn = document.getElementById("submitBtn");
   const loadingState = document.getElementById("loadingState");

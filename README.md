@@ -22,6 +22,10 @@ The website has a clean, minimalist black-and-white design with smooth animation
 ## Features
 
 - **Day / Night Theme**: Picks light or dark from the real sunrise and sunset at the visitor's location (estimated from their time zone, no permission prompt), greets them with an iPhone-style notification ("It's night in Dhaka"), and switches by itself at sunrise/sunset while the page is open. The toggle in the navigation bar overrides it for the rest of the visit
+- **View as API**: The `GET /api/shad-abdullah` chip in the hero shows the whole portfolio as a JSON API response (built from the page itself, Django REST Framework-style `count`/`results` lists, linked endpoints, copy button)
+- **Command Menu**: Press `/` or `Ctrl+K` (or tap "Commands" in the footer) for a terminal-style menu: `about`, `projects`, `api`, `cv`, `email`, `theme`, `print` and more
+- **Copy Email**: Tapping the email address in the Contact section copies it and confirms with a notification
+- **Print-ready CV**: Printing the page (`Ctrl+P` or the `print` command) produces a clean black-and-white CV
 - **Responsive Design**: Fully responsive layout that works on all devices from mobile to desktop, including phones in landscape
 - **Particle.js Background**: Interactive particle animation in the hero section that reacts to the mouse
 - **Smooth Scroll**: Smooth scrolling between sections with an active-section indicator in the navigation
