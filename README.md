@@ -27,6 +27,8 @@ The website has a clean, minimalist black-and-white design with smooth animation
 - **Command Menu**: Press `/` or `Ctrl+K` (or tap "Commands" in the footer) for a terminal-style menu: `about`, `projects`, `api`, `cv`, `email`, `theme`, `print` and more
 - **Copy Email**: Tapping the email address in the Contact section copies it and confirms with a notification
 - **Print-ready CV**: Printing the page (`Ctrl+P` or the `print` command) produces a clean black-and-white CV
+- **Link Preview Card**: Sharing the site on LinkedIn, WhatsApp, Slack or X shows a designed preview image (`images/og-card.jpg`)
+- **Custom 404 Page**: Missing pages answer like an API: `404 Not Found` with `{"detail": "Not found."}`
 - **Responsive Design**: Fully responsive layout that works on all devices from mobile to desktop, including phones in landscape
 - **Particle.js Background**: Interactive particle animation in the hero section that reacts to the mouse
 - **Smooth Scroll**: Smooth scrolling between sections with an active-section indicator in the navigation
@@ -53,7 +55,7 @@ The website has a clean, minimalist black-and-white design with smooth animation
 - JavaScript (vanilla)
 - Particles.js for background animation (bundled locally in `vendor/`)
 - Manrope font (self-hosted in `assets/fonts/`)
-- Font Awesome for icons
+- Font Awesome Free icons, inlined as an SVG sprite (no icon font download)
 - FormSubmit for form handling
 
 ## Running Locally
@@ -70,7 +72,7 @@ Tested and working on:
 
 - Particles.js for the interactive background
 - Manrope (Google Fonts, SIL Open Font License)
-- Font Awesome for the icons
+- Font Awesome Free for the icons (CC BY 4.0)
 - FormSubmit for handling form submissions
 
 Last updated: 2026-10-24 19:00

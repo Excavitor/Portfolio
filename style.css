@@ -194,6 +194,17 @@ img {
   display: block;
 }
 
+/* inline SVG icons (sprite in index.html); sized by font-size like an icon font */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  vertical-align: -0.125em;
+  overflow: visible;
+}
+
 a {
   color: var(--primary-color);
   text-decoration: none;
@@ -922,14 +933,14 @@ section > * {
   border-color: var(--primary-color);
 }
 
-.skill-item i {
+.skill-item .icon {
   width: 1.1em;
   font-size: 0.95rem;
   text-align: center;
   transition: transform 0.35s var(--ease-out);
 }
 
-.skill-item:hover i {
+.skill-item:hover .icon {
   transform: scale(1.15) rotate(-8deg);
 }
 
@@ -1464,7 +1475,7 @@ section > * {
   margin-bottom: var(--s-3);
 }
 
-.contact-info p i {
+.contact-info p .icon {
   width: 20px;
   font-size: 1.1rem;
   text-align: center;
@@ -1501,7 +1512,7 @@ section > * {
     color 0.3s var(--ease-out);
 }
 
-.social-links a i {
+.social-links a .icon {
   transition: transform 0.35s var(--ease-out);
 }
 
@@ -1511,7 +1522,7 @@ section > * {
   border-color: var(--primary-color);
 }
 
-.social-links a:hover i {
+.social-links a:hover .icon {
   transform: scale(1.12);
 }
 
@@ -1705,7 +1716,7 @@ section > * {
 }
 
 .contact-info p .copy-hint {
-  width: auto;
+  width: 1em;
   font-size: 0.8125rem;
   color: var(--text-muted);
   opacity: 0.55;
@@ -2297,7 +2308,7 @@ footer :focus-visible {
   display: none;
 }
 
-.footer-visits i {
+.footer-visits .icon {
   font-size: 0.8125rem;
   opacity: 0.8;
 }
@@ -2909,7 +2920,7 @@ footer :focus-visible {
     border: 0;
   }
 
-  .skill-item i,
+  .skill-item .icon,
   .highlight-skill::before {
     display: none;
   }
