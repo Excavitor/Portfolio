@@ -21,7 +21,8 @@ The website has a clean, minimalist black-and-white design with smooth animation
 
 ## Features
 
-- **Responsive Design**: Fully responsive layout that works on all devices from mobile to desktop
+- **Light & Dark Mode**: Follows the system setting by default; the toggle in the navigation bar switches themes with a circular reveal and remembers the choice
+- **Responsive Design**: Fully responsive layout that works on all devices from mobile to desktop, including phones in landscape
 - **Particle.js Background**: Interactive particle animation in the hero section that reacts to the mouse
 - **Smooth Scroll**: Smooth scrolling between sections with an active-section indicator in the navigation
 - **Form Validation**: Contact form with validation and submission feedback

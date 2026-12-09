@@ -40,6 +40,72 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ------------------------------------------------------------------
+     Theme toggle (light / dark)
+     The initial theme is set by the inline script in <head>. A visitor's
+     choice is remembered; without one, the site follows the system setting.
+     ------------------------------------------------------------------ */
+  const root = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+  const savedTheme = () => {
+    try {
+      const value = localStorage.getItem("theme");
+      return value === "light" || value === "dark" ? value : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const applyTheme = (theme) => {
+    root.setAttribute("data-theme", theme);
+    if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#0e0e0e" : "#ffffff");
+    if (themeToggle) {
+      const next = theme === "dark" ? "light" : "dark";
+      themeToggle.setAttribute("aria-label", `Switch to ${next} theme`);
+      themeToggle.title = `Switch to ${next} theme`;
+    }
+  };
+
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+  systemDark.addEventListener?.("change", (event) => {
+    if (!savedTheme()) applyTheme(event.matches ? "dark" : "light");
+  });
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem("theme", next);
+      } catch {
+        /* storage blocked: the choice lasts for this page view */
+      }
+
+      if (!document.startViewTransition || reduceMotion) {
+        applyTheme(next);
+        return;
+      }
+
+      // Circular reveal of the new theme, growing out of the toggle
+      const rect = themeToggle.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const transition = document.startViewTransition(() => applyTheme(next));
+      transition.ready
+        .then(() => {
+          root.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+            { duration: 600, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" }
+          );
+        })
+        .catch(() => {});
+    });
+  }
+
+  /* ------------------------------------------------------------------
      Scroll reveal: each block fades up once when it enters the view.
      Content stays visible without JS or with reduced motion.
      ------------------------------------------------------------------ */
@@ -148,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Scroll progress ring
     if (scrollIndicator) {
       const percent = maxScroll > 0 ? (scrollTop / maxScroll) * 100 : 0;
-      scrollProgress.style.background = `conic-gradient(var(--primary-color) ${percent}%, #e8e8e8 ${percent}%)`;
+      scrollProgress.style.background = `conic-gradient(var(--primary-color) ${percent}%, var(--track) ${percent}%)`;
       scrollIndicator.classList.toggle("visible", scrollTop > 200);
       scrollArrow.classList.toggle("up", scrollTop > maxScroll / 2);
     }
@@ -207,7 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
     fetch(`https://abacus.jasoncameron.dev/${action}/excavitor-portfolio/visitors`)
       .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
       .then(({ value }) => {
-        if (typeof value !== "number") return;
+        if (typeof value !== "number" || value < 1) return;
         visitCount.textContent = `${value.toLocaleString("en-US")} ${value === 1 ? "visit" : "visits"}`;
         visitCount.parentElement.hidden = false;
       })
