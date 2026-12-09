@@ -21,7 +21,7 @@ The website has a clean, minimalist black-and-white design with smooth animation
 
 ## Features
 
-- **Light & Dark Mode**: Follows the system setting by default; the toggle in the navigation bar switches themes with a circular reveal and remembers the choice
+- **Day / Night Theme**: Picks light or dark from the real sunrise and sunset at the visitor's location (estimated from their time zone, no permission prompt), greets them with an iPhone-style notification ("It's night in Dhaka"), and switches by itself at sunrise/sunset while the page is open. The toggle in the navigation bar overrides it for the rest of the visit
 - **Responsive Design**: Fully responsive layout that works on all devices from mobile to desktop, including phones in landscape
 - **Particle.js Background**: Interactive particle animation in the hero section that reacts to the mouse
 - **Smooth Scroll**: Smooth scrolling between sections with an active-section indicator in the navigation

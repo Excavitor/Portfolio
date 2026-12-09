@@ -40,68 +40,148 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ------------------------------------------------------------------
-     Theme toggle (light / dark)
-     The initial theme is set by the inline script in <head>. A visitor's
-     choice is remembered; without one, the site follows the system setting.
+     Day / night theme
+     theme-init.js (in <head>) picks light or dark from sunrise/sunset at
+     the visitor's time zone. Here we: greet the visitor with a notification,
+     keep following the sun while the page is open, and let the toggle
+     override the theme for the rest of the visit.
      ------------------------------------------------------------------ */
   const root = document.documentElement;
   const themeToggle = document.getElementById("themeToggle");
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
-  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+  const Sun = window.SunTheme;
 
-  const savedTheme = () => {
-    try {
-      const value = localStorage.getItem("theme");
-      return value === "light" || value === "dark" ? value : null;
-    } catch {
-      return null;
-    }
+  const currentTheme = () => (root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+  const labelToggle = () => {
+    if (!themeToggle) return;
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    themeToggle.setAttribute("aria-label", `Switch to ${next} theme`);
+    themeToggle.title = `Switch to ${next} theme`;
   };
 
   const applyTheme = (theme) => {
-    root.setAttribute("data-theme", theme);
-    if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#0e0e0e" : "#ffffff");
-    if (themeToggle) {
-      const next = theme === "dark" ? "light" : "dark";
-      themeToggle.setAttribute("aria-label", `Switch to ${next} theme`);
-      themeToggle.title = `Switch to ${next} theme`;
-    }
+    if (Sun) Sun.apply(theme);
+    else root.setAttribute("data-theme", theme);
+    labelToggle();
   };
 
-  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  // Switch with a circular reveal growing from (x, y)
+  const switchTheme = (theme, x, y) => {
+    if (theme === currentTheme()) return;
+    if (!document.startViewTransition || reduceMotion) {
+      applyTheme(theme);
+      return;
+    }
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const transition = document.startViewTransition(() => applyTheme(theme));
+    transition.ready
+      .then(() => {
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 700, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" }
+        );
+      })
+      .catch(() => {});
+  };
 
-  systemDark.addEventListener?.("change", (event) => {
-    if (!savedTheme()) applyTheme(event.matches ? "dark" : "light");
-  });
+  labelToggle();
 
+  /* --- Notification: "It's night in Dhaka" ------------------------- */
+  const notice = document.getElementById("sunNotice");
+  const noticeTitle = document.getElementById("sunNoticeTitle");
+  const noticeDetail = document.getElementById("sunNoticeDetail");
+  let noticeTimer = null;
+
+  const formatTime = (ms) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+  const hideNotice = () => {
+    if (!notice || notice.hidden || notice.classList.contains("is-out")) return;
+    clearTimeout(noticeTimer);
+    notice.classList.remove("is-in");
+    notice.classList.add("is-out");
+    setTimeout(() => {
+      notice.hidden = true;
+      notice.classList.remove("is-out");
+    }, reduceMotion ? 0 : 520);
+  };
+
+  const scheduleHide = (ms) => {
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(hideNotice, ms);
+  };
+
+  const showNotice = (sun, justChanged) => {
+    if (!notice || !sun) return;
+    const isNight = sun.phase === "night";
+    const place = sun.city ? `in ${sun.city}` : "where you are";
+
+    noticeTitle.textContent = justChanged
+      ? isNight ? `The sun just set ${place}` : `The sun is up ${place}`
+      : isNight ? `It's night ${place}` : `It's daytime ${place}`;
+
+    let detail = isNight ? "Dark mode on" : "Light mode on";
+    if (sun.next) detail += ` · ${sun.next.type} at ${formatTime(sun.next.at)}`;
+    noticeDetail.textContent = detail;
+
+    notice.dataset.phase = sun.phase;
+    notice.classList.remove("is-out");
+    notice.hidden = false;
+    void notice.offsetWidth; // restart the entrance animation
+    notice.classList.add("is-in");
+    scheduleHide(6000);
+  };
+
+  if (notice) {
+    // tap or swipe up to dismiss; hovering keeps it open
+    let startY = null;
+    notice.addEventListener("pointerdown", (e) => { startY = e.clientY; });
+    notice.addEventListener("pointerup", (e) => {
+      if (startY === null) return;
+      const dy = e.clientY - startY;
+      startY = null;
+      if (dy < -12 || Math.abs(dy) < 8) hideNotice();
+    });
+    notice.addEventListener("mouseenter", () => clearTimeout(noticeTimer));
+    notice.addEventListener("mouseleave", () => scheduleHide(2500));
+  }
+
+  // Greet once per visit, after the name reveal has played
+  if (Sun && !Sun.getOverride()) {
+    let greeted = false;
+    try { greeted = sessionStorage.getItem("sun-greeted") === "1"; } catch { /* ignore */ }
+    if (!greeted) {
+      setTimeout(() => showNotice(Sun.initial, false), reduceMotion ? 300 : 1700);
+      try { sessionStorage.setItem("sun-greeted", "1"); } catch { /* ignore */ }
+    }
+  }
+
+  // Keep following the sun while the page stays open
+  if (Sun) {
+    let phase = Sun.initial.phase;
+    const followSun = () => {
+      const sun = Sun.compute();
+      if (sun.phase !== phase) {
+        phase = sun.phase;
+        if (!Sun.getOverride()) {
+          switchTheme(Sun.themeFor(sun), innerWidth / 2, 0);
+          showNotice(sun, true);
+        }
+      }
+    };
+    setInterval(followSun, 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") followSun();
+    });
+  }
+
+  // Manual toggle: overrides the sun for the rest of this visit
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
-      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      try {
-        localStorage.setItem("theme", next);
-      } catch {
-        /* storage blocked: the choice lasts for this page view */
-      }
-
-      if (!document.startViewTransition || reduceMotion) {
-        applyTheme(next);
-        return;
-      }
-
-      // Circular reveal of the new theme, growing out of the toggle
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      if (Sun) Sun.setOverride(next);
+      hideNotice();
       const rect = themeToggle.getBoundingClientRect();
-      const x = rect.left + rect.width / 2;
-      const y = rect.top + rect.height / 2;
-      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      const transition = document.startViewTransition(() => applyTheme(next));
-      transition.ready
-        .then(() => {
-          root.animate(
-            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-            { duration: 600, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" }
-          );
-        })
-        .catch(() => {});
+      switchTheme(next, rect.left + rect.width / 2, rect.top + rect.height / 2);
     });
   }
 
