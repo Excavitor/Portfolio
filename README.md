@@ -27,6 +27,7 @@ The website has a clean, minimalist black-and-white design with smooth animation
 - **Form Validation**: Contact form with validation and submission feedback
 - **Modal Feedback**: Interactive modal for contact form submission status
 - **Animated Elements**: Subtle animations for improved user engagement
+- **Visitor Counter**: Unique-visitor count in the footer via [Abacus](https://abacus.jasoncameron.dev) (each browser counted once; local previews and `?owner` excluded)
 - **Accessibility**: Keyboard focus styles, labelled form fields and reduced-motion support
 
 ## Sections

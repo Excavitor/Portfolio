@@ -178,6 +178,43 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ------------------------------------------------------------------
+     Visitor counter (Abacus, abacus.jasoncameron.dev)
+     Each browser is counted once. Local previews and the owner's
+     browser (open the site once with ?owner) are never counted.
+     If the service fails, the footer line stays hidden.
+     ------------------------------------------------------------------ */
+  const visitCount = document.getElementById("visitCount");
+
+  if (visitCount && window.fetch) {
+    const store = {
+      get: (key) => {
+        try { return localStorage.getItem(key); } catch { return null; }
+      },
+      set: (key, value) => {
+        try { localStorage.setItem(key, value); } catch { /* storage blocked */ }
+      },
+    };
+
+    if (new URLSearchParams(location.search).has("owner")) store.set("portfolio-owner", "1");
+
+    const isLocal =
+      location.protocol === "file:" ||
+      ["localhost", "127.0.0.1", "::1", ""].includes(location.hostname);
+    const shouldCount = !isLocal && !store.get("portfolio-owner") && !store.get("portfolio-visited");
+    const action = shouldCount ? "hit" : "get";
+
+    fetch(`https://abacus.jasoncameron.dev/${action}/excavitor-portfolio/visits`)
+      .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+      .then(({ value }) => {
+        if (typeof value !== "number") return;
+        if (shouldCount) store.set("portfolio-visited", "1");
+        visitCount.textContent = `${value.toLocaleString("en-US")} ${value === 1 ? "visitor" : "visitors"}`;
+        visitCount.parentElement.hidden = false;
+      })
+      .catch(() => {});
+  }
+
+  /* ------------------------------------------------------------------
      Contact form with status modal
      ------------------------------------------------------------------ */
   const contactForm = document.getElementById("contactForm");
