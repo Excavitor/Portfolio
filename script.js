@@ -90,28 +90,40 @@ document.addEventListener("DOMContentLoaded", () => {
   const notice = document.getElementById("sunNotice");
   const noticeTitle = document.getElementById("sunNoticeTitle");
   const noticeDetail = document.getElementById("sunNoticeDetail");
-  let noticeTimer = null;
+  const noticeText = notice && notice.querySelector(".sun-notice-text");
+
+  // Sequence timing (ms): icon drops in -> expands -> holds -> shrinks to icon -> fades
+  const T = reduceMotion
+    ? { expand: 0, hold: 6000, shrink: 0, iconLinger: 0, fade: 0 }
+    : { expand: 700, hold: 5200, shrink: 650, iconLinger: 450, fade: 450 };
+
+  let noticeTimers = [];
+  const later = (fn, ms) => noticeTimers.push(setTimeout(fn, ms));
+  const clearNoticeTimers = () => {
+    noticeTimers.forEach(clearTimeout);
+    noticeTimers = [];
+  };
 
   const formatTime = (ms) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
+  // Collapse back to the icon, let it sit a moment, then fade it away
   const hideNotice = () => {
-    if (!notice || notice.hidden || notice.classList.contains("is-out")) return;
-    clearTimeout(noticeTimer);
-    notice.classList.remove("is-in");
-    notice.classList.add("is-out");
-    setTimeout(() => {
+    if (!notice || notice.hidden || notice.dataset.state === "closing") return;
+    clearNoticeTimers();
+    notice.dataset.state = "closing";
+    notice.classList.remove("is-open");
+    later(() => notice.classList.add("is-leaving"), T.shrink + T.iconLinger - 1);
+    later(() => notice.classList.remove("is-shown"), T.shrink + T.iconLinger);
+    later(() => {
       notice.hidden = true;
-      notice.classList.remove("is-out");
-    }, reduceMotion ? 0 : 520);
-  };
-
-  const scheduleHide = (ms) => {
-    clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(hideNotice, ms);
+      notice.classList.remove("is-leaving");
+      delete notice.dataset.state;
+    }, T.shrink + T.iconLinger + T.fade);
   };
 
   const showNotice = (sun, justChanged) => {
     if (!notice || !sun) return;
+    clearNoticeTimers();
     const isNight = sun.phase === "night";
     const place = sun.city ? `in ${sun.city}` : "where you are";
 
@@ -122,13 +134,26 @@ document.addEventListener("DOMContentLoaded", () => {
     let detail = isNight ? "Dark mode on" : "Light mode on";
     if (sun.next) detail += ` · ${sun.next.type} at ${formatTime(sun.next.at)}`;
     noticeDetail.textContent = detail;
-
     notice.dataset.phase = sun.phase;
-    notice.classList.remove("is-out");
+
+    // Reset, then measure the expanded size so the text never reflows mid-animation
+    notice.className = "sun-notice is-measure";
     notice.hidden = false;
-    void notice.offsetWidth; // restart the entrance animation
-    notice.classList.add("is-in");
-    scheduleHide(6000);
+    noticeText.style.width = "";
+    // offsetWidth = layout size, unaffected by the scaled-down start transform
+    const fullWidth = notice.offsetWidth;
+    noticeText.style.width = `${noticeText.offsetWidth + 1}px`;
+    notice.style.setProperty("--full", `${fullWidth + 1}px`);
+    notice.className = "sun-notice";
+    delete notice.dataset.state;
+    void notice.offsetWidth; // commit the collapsed start state
+
+    notice.classList.add("is-shown"); // 1. icon drops in
+    later(() => {
+      notice.classList.add("is-open"); // 2. expands to the message
+      notice.dataset.state = "open";
+    }, T.expand);
+    later(hideNotice, T.expand + T.hold); // 3 + 4. shrink to icon, then fade
   };
 
   if (notice) {
@@ -141,8 +166,15 @@ document.addEventListener("DOMContentLoaded", () => {
       startY = null;
       if (dy < -12 || Math.abs(dy) < 8) hideNotice();
     });
-    notice.addEventListener("mouseenter", () => clearTimeout(noticeTimer));
-    notice.addEventListener("mouseleave", () => scheduleHide(2500));
+    notice.addEventListener("mouseenter", () => {
+      if (notice.dataset.state === "open") clearNoticeTimers();
+    });
+    notice.addEventListener("mouseleave", () => {
+      if (notice.dataset.state === "open") {
+        clearNoticeTimers();
+        later(hideNotice, 2500);
+      }
+    });
   }
 
   // Greet once per visit, after the name reveal has played
@@ -227,13 +259,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ------------------------------------------------------------------
-     Active nav link + mobile scroll indicator
+     Active nav link
      ------------------------------------------------------------------ */
   const sections = Array.from(document.querySelectorAll("section[id]"));
   const navLinks = Array.from(document.querySelectorAll("#navbar .nav-link"));
-  const scrollIndicator = document.querySelector(".scroll-indicator");
-  const scrollProgress = document.querySelector(".scroll-progress");
-  const scrollArrow = document.querySelector(".scroll-arrow");
 
   /* Nav bar on small screens scrolls sideways: show fades/chevrons on the
      side that has more links, and keep the active link in view. */
@@ -272,7 +301,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const onScroll = () => {
     ticking = false;
     const scrollTop = window.scrollY;
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
 
     // Highlight the section that occupies the upper third of the screen
     const marker = scrollTop + window.innerHeight / 3;
@@ -290,14 +318,6 @@ document.addEventListener("DOMContentLoaded", () => {
         bringLinkIntoView(link);
       }
     });
-
-    // Scroll progress ring
-    if (scrollIndicator) {
-      const percent = maxScroll > 0 ? (scrollTop / maxScroll) * 100 : 0;
-      scrollProgress.style.background = `conic-gradient(var(--primary-color) ${percent}%, var(--track) ${percent}%)`;
-      scrollIndicator.classList.toggle("visible", scrollTop > 200);
-      scrollArrow.classList.toggle("up", scrollTop > maxScroll / 2);
-    }
   };
 
   window.addEventListener(
@@ -312,16 +332,6 @@ document.addEventListener("DOMContentLoaded", () => {
   );
   window.addEventListener("resize", onScroll);
   onScroll();
-
-  if (scrollIndicator) {
-    scrollIndicator.addEventListener("click", () => {
-      const goUp = scrollArrow.classList.contains("up");
-      window.scrollTo({
-        top: goUp ? 0 : document.documentElement.scrollHeight,
-        behavior: reduceMotion ? "auto" : "smooth",
-      });
-    });
-  }
 
   /* ------------------------------------------------------------------
      Visitor counter (Abacus, abacus.jasoncameron.dev)
