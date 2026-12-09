@@ -104,8 +104,6 @@ document.addEventListener("DOMContentLoaded", () => {
     noticeTimers = [];
   };
 
-  const formatTime = (ms) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-
   // Collapse back to the icon, let it sit a moment, then fade it away
   const hideNotice = () => {
     if (!notice || notice.hidden || notice.dataset.state === "closing") return;
@@ -156,8 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const title = justChanged
       ? isNight ? `The sun just set ${place}` : `The sun is up ${place}`
       : isNight ? `It's night ${place}` : `It's daytime ${place}`;
-    let detail = isNight ? "Dark mode on" : "Light mode on";
-    if (sun.next) detail += ` · ${sun.next.type} at ${formatTime(sun.next.at)}`;
+    const detail = isNight ? "Dark mode on" : "Light mode on";
     showIsland({ icon: isNight ? "moon" : "sun", title, detail });
   };
 
