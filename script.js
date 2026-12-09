@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Sequence timing (ms): icon drops in -> expands -> holds -> shrinks to icon -> fades
   const T = reduceMotion
     ? { expand: 0, hold: 6000, shrink: 0, iconLinger: 0, fade: 0 }
-    : { expand: 700, hold: 5200, shrink: 650, iconLinger: 450, fade: 450 };
+    : { expand: 280, hold: 5200, shrink: 320, iconLinger: 120, fade: 240 };
 
   let noticeTimers = [];
   const later = (fn, ms) => noticeTimers.push(setTimeout(fn, ms));
